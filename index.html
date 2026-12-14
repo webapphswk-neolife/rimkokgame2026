@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ศูนย์รวมรายงานผลการแข่งขันกีฬา ริมกกเกมส์ 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #f8fafc;
+        color: #1e293b;
+        font-family: 'Prompt', sans-serif;
+      }
+      #app-shell:fullscreen,
+      #app-shell:-webkit-full-screen {
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        background-color: #f8fafc;
+      }
+      body.is-fullscreen-mode .app-container {
+        max-width: 100% !important;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+    <div id="app-shell" class="min-h-screen w-full flex flex-col bg-slate-50">
+
+    <!-- ==================== 1. ส่วนหัวหลัก (Hero Header) ==================== -->
+    <header class="bg-gradient-to-br from-slate-950 via-emerald-950 to-sky-950 text-white shadow-xl relative overflow-hidden">
+      <!-- แสงตกแต่งพื้นหลังเข้ากับโทนสีโลโก้ (ทอง / เขียว / ฟ้า) -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-emerald-400/15 blur-3xl"></div>
+
+      <div class="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10 transition-all">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="flex items-center gap-4 sm:gap-5">
+            <!-- กรอบโลโก้วงกลมเรืองแสง -->
+            <button
+              id="btn-logo-trigger"
+              type="button"
+              title="คลิกเพื่อเข้าสู่ระบบ Admin และตั้งค่าโลโก้"
+              class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-tr from-emerald-400 via-amber-300 to-sky-400 shadow-[0_0_25px_rgba(251,191,36,0.35)] shrink-0 group cursor-pointer transition-transform hover:scale-105"
+            >
+              <div class="w-full h-full rounded-full overflow-hidden bg-slate-950 flex items-center justify-center relative">
+                <img
+                  id="portal-logo-img"
+                  src="./โลโก้ ริมกกเกมส์ 2026_v2.jpg"
+                  alt="โลโก้ ริมกกเกมส์ 2026"
+                  class="w-full h-full object-cover scale-105 hidden"
+                />
+                <div id="portal-logo-fallback" class="w-full h-full bg-gradient-to-br from-amber-400 via-emerald-500 to-sky-500 flex flex-col items-center justify-center text-white">
+                  <span class="text-2xl sm:text-3xl leading-none">🏆</span>
+                  <span class="text-[9px] font-bold mt-1 opacity-90">ใส่โลโก้</span>
+                </div>
+                <div id="portal-logo-hover-label" class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[10px] font-bold text-amber-200 text-center px-1">
+                  🔐 ล็อกอินตั้งค่า
+                </div>
+              </div>
+            </button>
+
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-300/30 text-amber-200 text-[11px] font-semibold mb-1.5">
+                <span>RIMKOK GAMES 2026</span>
+                <span>•</span>
+                <span>ศูนย์รวมรายงานผลสด 10 ชนิดกีฬา</span>
+              </div>
+              <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+                การแข่งขันกีฬานักเรียน ริมกกเกมส์ 2026
+              </h1>
+              <p class="text-xs sm:text-sm text-emerald-100/85 font-light mt-1">
+                สหวิทยาเขตริมกก จังหวัดเชียงราย ประจำปีการศึกษา 2569 • <span id="header-thai-date" class="text-amber-300 font-medium"></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- ปุ่มควบคุมบนส่วนหัว -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-toggle-fullscreen"
+              type="button"
+              title="ขยายเต็มหน้าจอ"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-amber-100 border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <span id="fullscreen-btn-icon">⛶</span>
+              <span id="fullscreen-btn-text" class="hidden sm:inline">เต็มหน้าจอ</span>
+            </button>
+
+            <button id="btn-refresh-now" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition cursor-pointer">
+              <span>🔄</span>
+              <span>อัปเดตข้อมูลสด</span>
+            </button>
+
+            <button id="btn-open-qr" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/20 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              <span>📱</span>
+              <span>QR Code</span>
+            </button>
+
+            <button id="btn-copy-portal-link" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/20 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              <span>📋</span>
+              <span>คัดลอกลิงก์</span>
+            </button>
+
+            <div id="portal-admin-controls" class="hidden inline-flex items-center gap-1.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="portal-admin-badge">admin</span>
+              </span>
+              <button id="btn-portal-logout" type="button" title="ออกจากระบบ Admin" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 active:scale-95 text-red-200 border border-red-400/30 text-xs font-semibold transition cursor-pointer">
+                <span>ออก</span>
+              </button>
+            </div>
+
+            <button id="btn-open-settings" type="button" title="ตั้งค่าหน้าศูนย์รวมกีฬา & โลโก้ (เฉพาะ Admin)" class="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-slate-200 border border-white/15 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              <span>⚙️</span>
+              <span id="settings-btn-lock-icon" class="text-[11px] opacity-85">🔒</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- แถบสถานะการเชื่อมต่อ Google Sheets -->
+        <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 font-semibold">
+              🔄 กำลังดึงข้อมูลสดจาก Google Sheets...
+            </span>
+            <span id="sync-last-time" class="text-slate-400"></span>
+          </div>
+          <div class="text-slate-400 flex items-center gap-2">
+            <span>โหมดแสดงผลสด (Read-Only)</span>
+            <span>•</span>
+            <span>รีเฟรชอัตโนมัติใน <strong id="auto-refresh-countdown" class="text-amber-300 tabular-nums">60</strong> วินาที</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. เนื้อหาหลัก (Main Content) ==================== -->
+    <main class="app-container flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 transition-all">
+
+      <!-- 2.1 การ์ดสถิติภาพรวมทุกสนาม -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">คู่แข่งขันทั้งหมด</p>
+            <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">📊</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-red-100 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+              </span>
+              <p class="text-xs sm:text-sm text-red-600 font-medium">กำลังแข่งสด</p>
+            </div>
+            <p id="kpi-live" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-xl shrink-0">🔴</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-emerald-700 font-medium">แข่งจบแล้ว</p>
+            <p id="kpi-finished" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">✅</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs sm:text-sm text-slate-600 font-medium">รอการแข่งขัน</p>
+            <p id="kpi-upcoming" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1 tabular-nums">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl shrink-0">⏳</div>
+        </div>
+      </section>
+
+      <!-- 2.2 แถบคู่กำลังแข่งขันสดรวมทุกสนาม (Live Now Spotlight) -->
+      <section id="live-spotlight-section" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="relative flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-red-600"></span>
+            </span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">กำลังแข่งขันสดรวมทุกสนาม (Live Now)</h2>
+          </div>
+          <span id="live-spotlight-count" class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">0 คู่</span>
+        </div>
+        <div id="live-spotlight-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 2.3 การ์ดเมนูเลือกชนิดกีฬา (10 ชนิดกีฬา) -->
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2 px-1">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🏟️ เลือกชนิดกีฬาเพื่อดูตารางและผลการแข่งขัน (ครบ 10 ชนิดกีฬา)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">แตะที่การ์ดกีฬาที่ต้องการ เพื่อดูผลการแข่งขันรายวัน ตารางคะแนน และสายการแข่งขันรอบชิงชนะเลิศ</p>
+          </div>
+        </div>
+
+        <div id="sports-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- 2.4 ตารางสรุปเหรียญรางวัลรวมของแต่ละโรงเรียน (Overall Medal Table) -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🏅</span>
+              <h2 class="text-base sm:text-lg font-extrabold tracking-tight">ตารางสรุปเหรียญรางวัลรวม ริมกกเกมส์ 2026</h2>
+            </div>
+            <p class="text-xs text-amber-100/80">นับรวมอัตโนมัติจากผลการแข่งขันรอบชิงชนะเลิศ (🥇🥈) รอบชิงอันดับ 3 / อันดับ 3 ร่วม (🥉) และผลกรีฑาครบทั้ง 10 ชนิดกีฬา</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="medal-sport-filter" aria-label="กรองเหรียญตามชนิดกีฬา" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="all" class="text-slate-900">รวมทุกชนิดกีฬา (10 กีฬา)</option>
+              <option value="basketball" class="text-slate-900">🏀 บาสเกตบอล</option>
+              <option value="volleyball" class="text-slate-900">🏐 วอลเลย์บอล</option>
+              <option value="sepaktakraw" class="text-slate-900">🟢 เซปักตะกร้อ</option>
+              <option value="futsal" class="text-slate-900">⚽ ฟุตซอล</option>
+              <option value="football" class="text-slate-900">⚽ ฟุตบอล</option>
+              <option value="petanque" class="text-slate-900">🎯 เปตอง</option>
+              <option value="tabletennis" class="text-slate-900">🏓 เทเบิลเทนนิส</option>
+              <option value="woodball" class="text-slate-900">⛳ วู้ดบอล</option>
+              <option value="esport_rov" class="text-slate-900">🎮 E-SPORT (ROV)</option>
+              <option value="athletics" class="text-slate-900">🏃 กรีฑา</option>
+            </select>
+
+            <button id="btn-copy-medals-line" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs font-bold transition cursor-pointer">
+              <span>📋</span>
+              <span>คัดลอกส่ง LINE</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-bold border-b border-slate-200">
+                <th class="py-3 px-4 text-center w-16">อันดับ</th>
+                <th class="py-3 px-4">โรงเรียน / ทีม</th>
+                <th class="py-3 px-3 text-center w-20 bg-amber-50/70 text-amber-900">🥇 ทอง</th>
+                <th class="py-3 px-3 text-center w-20 bg-slate-50 text-slate-700">🥈 เงิน</th>
+                <th class="py-3 px-3 text-center w-20 bg-orange-50/60 text-orange-900">🥉 ทองแดง</th>
+                <th class="py-3 px-4 text-center w-24 bg-slate-900 text-white">รวม</th>
+              </tr>
+            </thead>
+            <tbody id="medal-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2.5 ฟีดผลการแข่งขันล่าสุด & โปรแกรมถัดไปรวมทุกสนาม -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">⚡ อัปเดตความเคลื่อนไหวรวมทุกสนาม</h2>
+            <p class="text-xs text-slate-500">ดูผลล่าสุดและโปรแกรมแข่งขันถัดไปจากทั้ง 10 ชนิดกีฬาในหน้าเดียว</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-feed-tab="finished" class="feed-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-2xs transition cursor-pointer">✅ ผลล่าสุด</button>
+              <button type="button" data-feed-tab="upcoming" class="feed-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">⏳ โปรแกรมถัดไป</button>
+              <button type="button" data-feed-tab="live" class="feed-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">🔴 กำลังแข่ง</button>
+            </div>
+
+            <select id="feed-sport-filter" aria-label="กรองฟีดตามชนิดกีฬา" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">ทุกชนิดกีฬา (10 กีฬา)</option>
+              <option value="basketball">🏀 บาสเกตบอล</option>
+              <option value="volleyball">🏐 วอลเลย์บอล</option>
+              <option value="sepaktakraw">🟢 เซปักตะกร้อ</option>
+              <option value="futsal">⚽ ฟุตซอล</option>
+              <option value="football">⚽ ฟุตบอล</option>
+              <option value="petanque">🎯 เปตอง</option>
+              <option value="tabletennis">🏓 เทเบิลเทนนิส</option>
+              <option value="woodball">⛳ วู้ดบอล</option>
+              <option value="esport_rov">🎮 E-SPORT (ROV)</option>
+              <option value="athletics">🏃 กรีฑา</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="feed-matches-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+    </main>
+
+    <!-- ==================== 3. ส่วนท้าย (Footer) ==================== -->
+    <footer class="mt-auto border-t border-slate-200/80 bg-white py-5">
+      <div class="app-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 transition-all">
+        <p>ศูนย์รวมรายงานผลการแข่งขันกีฬานักเรียน ริมกกเกมส์ 2026 • สหวิทยาเขตริมกก จังหวัดเชียงราย</p>
+        <p>เชื่อมต่อฐานข้อมูลกลาง Google Sheets แบบเรียลไทม์ (ครบทั้ง 10 ชนิดกีฬา)</p>
+      </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+    </div>
+
+    <!-- Modal แสดง QR Code สำหรับแชร์หน้างาน -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 space-y-4 text-center">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <img id="qr-logo-img" src="./โลโก้ ริมกกเกมส์ 2026_v2.jpg" alt="โลโก้" class="w-7 h-7 rounded-full object-cover hidden border border-amber-300" />
+            <h3 class="text-base font-bold text-slate-900">📱 QR Code ริมกกเกมส์ 2026</h3>
+          </div>
+          <button id="btn-close-qr" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-slate-500">สแกนเพื่อเปิดหน้าศูนย์รวมรายงานผลกีฬา ริมกกเกมส์ 2026 (ครบทั้ง 10 ชนิดกีฬา)</p>
+        <div class="flex justify-center">
+          <div class="p-3 bg-white rounded-2xl border-2 border-slate-200 shadow-sm">
+            <img
+              id="qr-code-img"
+              src="https://placehold.co/220x220/f8fafc/334155?text=QR+Code"
+              alt="QR Code ริมกกเกมส์ 2026"
+              class="w-52 h-52 rounded-xl object-contain"
+              onerror="this.src='https://placehold.co/220x220/f8fafc/334155?text=QR+Code'"
+            />
+          </div>
+        </div>
+        <div class="space-y-2 text-left">
+          <label for="qr-url-input" class="block text-[11px] font-semibold text-slate-600">ลิงก์หน้าศูนย์รวมกีฬา</label>
+          <div class="flex gap-2">
+            <input id="qr-url-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-700" />
+            <button id="btn-copy-qr-url" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0">คัดลอก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal เข้าสู่ระบบ Admin สำหรับตั้งค่าศูนย์รวมกีฬา & โลโก้ -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">🔐 เข้าสู่ระบบ Admin</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">กรุณาเข้าสู่ระบบก่อนตั้งค่าศูนย์รวมกีฬา &amp; โลโก้</p>
+          </div>
+          <button id="btn-close-login" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+        </div>
+
+        <form id="login-form" class="space-y-3">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
+            <input id="login-username" type="text" required placeholder="ค่าเริ่มต้น: admin" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+            <input id="login-password" type="password" required placeholder="ค่าเริ่มต้น: 1234" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <p id="login-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+            🔓 เข้าสู่ระบบ &amp; เปิดหน้าตั้งค่า
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal ตั้งค่า Google Sheets URL และโลโก้ (เฉพาะ Admin) -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 my-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900">⚙️ ตั้งค่าหน้าศูนย์รวมกีฬา &amp; โลโก้</h3>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Admin</span>
+          </div>
+          <button id="btn-close-settings" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+        </div>
+
+        <!-- ส่วนตั้งค่าโลโก้ประจำงาน -->
+        <div class="space-y-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <label for="logo-url-input" class="block text-xs font-bold text-slate-800">🖼️ รูปโลโก้ประจำงาน (Logo)</label>
+          <input id="logo-url-input" type="text" placeholder="เช่น โลโก้ ริมกกเกมส์ 2026_v2.jpg หรือลิงก์ https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono" />
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="logo-file-input" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer">
+              <span>📁 เลือกรูปจากเครื่อง (ดูตัวอย่างทันที)</span>
+            </label>
+            <input id="logo-file-input" type="file" accept="image/*" class="hidden" />
+            <button id="btn-reset-logo" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer">↺ ใช้ชื่อไฟล์เดิม</button>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            เมื่ออัปโหลดขึ้นเว็บจริง เพียงวางไฟล์ <strong class="text-slate-700">โลโก้ ริมกกเกมส์ 2026_v2.jpg</strong> ไว้ในโฟลเดอร์เดียวกับ <code class="bg-slate-200/70 px-1 rounded">index.html</code> โลโก้จะแสดงผลอัตโนมัติครับ
+          </p>
+        </div>
+
+        <!-- ส่วนตั้งค่า Google Sheets -->
+        <div class="space-y-2.5">
+          <label for="sheet-url-input" class="block text-xs font-bold text-slate-800">📊 Google Apps Script Web App URL (Read-Only)</label>
+          <input id="sheet-url-input" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+          <p class="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            หน้าศูนย์รวมกีฬาจะอ่านข้อมูลอย่างเดียว (Read-Only) เพื่อความปลอดภัยและไม่เขียนทับข้อมูลของแต่ละสนาม
+          </p>
+          <div class="flex justify-between gap-2 pt-1">
+            <button id="btn-reset-sheet-url" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">↺ ใช้ URL เดิม</button>
+            <button id="btn-save-sheet-url" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">💾 บันทึกการตั้งค่า</button>
+          </div>
+        </div>
+
+        <!-- ส่วนตั้งค่าบัญชี Admin (เปลี่ยนชื่อผู้ใช้ / รหัสผ่าน / ออกจากระบบ) -->
+        <div class="space-y-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+          <p class="text-xs font-bold text-amber-950">🔑 ตั้งค่าบัญชีผู้ดูแลระบบ (Admin Login)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="settings-admin-username" class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อผู้ใช้ (Username)</label>
+              <input id="settings-admin-username" type="text" minlength="3" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+            </div>
+            <div>
+              <label for="settings-admin-password" class="block text-[11px] font-semibold text-slate-600 mb-1">รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
+              <input id="settings-admin-password" type="password" minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btn-modal-logout" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer">🚪 ออกจากระบบ Admin</button>
+            <button id="btn-save-admin-account" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">🔑 บันทึกบัญชี Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal ดูผลและรายการแข่งขันด่วน (ทำงานอัตโนมัติเมื่อเปิดในโหมด Preview เพื่อป้องกันหน้า about:blank) -->
+    <div id="sport-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl my-auto overflow-hidden flex flex-col max-h-[88vh]">
+        <div id="sport-detail-header" class="px-5 py-4 bg-gradient-to-r from-slate-900 to-emerald-900 text-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="sport-detail-icon" class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🏆</div>
+            <div class="min-w-0">
+              <h3 id="sport-detail-title" class="text-base sm:text-lg font-extrabold truncate">รายละเอียดกีฬา</h3>
+              <p id="sport-detail-rule" class="text-xs text-white/85 truncate"></p>
+            </div>
+          </div>
+          <button id="btn-close-sport-detail" type="button" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer shrink-0">✕</button>
+        </div>
+
+        <div class="px-5 py-3 bg-amber-50 border-b border-amber-200/80 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p>
+            💡 <strong>โหมด Preview:</strong> ระบบเปิดหน้าต่างดูผลด่วนแทนการข้ามไฟล์ (<code id="sport-detail-filename" class="px-1.5 py-0.5 rounded bg-amber-100 font-mono text-[11px]"></code>) เพื่อไม่ให้ขึ้นหน้า <code class="px-1 rounded bg-amber-100 font-mono text-[11px]">about:blank</code> • เมื่ออัปโหลดทุกไฟล์ไว้โฟลเดอร์เดียวกัน (Netlify / GitHub Pages) จะเปิดหน้าเต็มอัตโนมัติครับ
+          </p>
+        </div>
+
+        <div id="sport-detail-body" class="p-4 sm:p-5 overflow-y-auto space-y-3 bg-slate-50/70 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- ช่องซ่อนสำหรับคัดลอกข้อความ -->
+    <textarea id="hidden-copy-buffer" class="sr-only" aria-hidden="true"></textarea>
+
+    <script>
+      (function () {
+        // ==================== ค่าคงที่และการตั้งค่าทั้ง 10 ชนิดกีฬา ====================
+        const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzIvBlb7426KdNKRT9P7wkD7s8WrBGu3Ecg_KhiE7tfktDEjSVDJm0jw1nhtjbbC-w/exec';
+        const DEFAULT_LOGO_SRC = './โลโก้ ริมกกเกมส์ 2026_v2.jpg';
+        const STORAGE_KEY = 'rimkok2026_portal_index_v2';
+        const TBD_TEAM = 'รอผลการแข่งขัน';
+
+        const SPORTS_CONFIG = [
+          {
+            id: 'basketball',
+            name: 'บาสเกตบอล',
+            icon: '🏀',
+            file: 'basketball-sports-report.html',
+            ruleSummary: 'สาย A / สาย B • ชนะ 2 แพ้ 1 ไม่มา 0',
+            gradient: 'from-orange-500 to-amber-600',
+            badgeCls: 'bg-orange-50 text-orange-800 border-orange-200',
+            btnCls: 'bg-orange-600 hover:bg-orange-700 text-white',
+            scoreTextCls: 'text-amber-300',
+            metaMatchesId: '__bball_matches_meta__',
+            metaMatchesPrefix: '__BBALL_MATCHES_META__:',
+            metaTeamsId: '__bball_teams_meta__',
+            metaTeamsPrefix: '__BBALL_TEAMS_META__:',
+            isSetBased: false,
+          },
+          {
+            id: 'volleyball',
+            name: 'วอลเลย์บอล',
+            icon: '🏐',
+            file: 'volleyball-sports-report.html',
+            ruleSummary: 'สาย A / สาย B • ชนะ 2 ใน 3 เซต (25/25/15)',
+            gradient: 'from-blue-600 to-sky-500',
+            badgeCls: 'bg-blue-50 text-blue-800 border-blue-200',
+            btnCls: 'bg-blue-600 hover:bg-blue-700 text-white',
+            scoreTextCls: 'text-sky-300',
+            metaMatchesId: '__vball_matches_meta__',
+            metaMatchesPrefix: '__VBALL_MATCHES_META__:',
+            metaTeamsId: '__vball_teams_meta__',
+            metaTeamsPrefix: '__VBALL_TEAMS_META__:',
+            isSetBased: true,
+          },
+          {
+            id: 'sepaktakraw',
+            name: 'เซปักตะกร้อ',
+            icon: '🟢',
+            file: 'sepak-takraw-sports-report.html',
+            ruleSummary: 'สาย A–D • ชนะ 2 ใน 3 เซต (เซตละ 15 แต้ม)',
+            gradient: 'from-emerald-600 to-teal-600',
+            badgeCls: 'bg-teal-50 text-teal-800 border-teal-200',
+            btnCls: 'bg-teal-600 hover:bg-teal-700 text-white',
+            scoreTextCls: 'text-emerald-300',
+            metaMatchesId: '__takraw_matches_meta__',
+            metaMatchesPrefix: '__TAKRAW_MATCHES_META__:',
+            metaTeamsId: '__takraw_teams_meta__',
+            metaTeamsPrefix: '__TAKRAW_TEAMS_META__:',
+            isSetBased: true,
+          },
+          {
+            id: 'futsal',
+            name: 'ฟุตซอล',
+            icon: '⚽',
+            file: 'futsal-sports-report.html',
+            ruleSummary: 'สาย A–D • ชนะ 3 เสมอ 1 แพ้/ไม่มา 0',
+            gradient: 'from-emerald-500 to-lime-600',
+            badgeCls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            btnCls: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+            scoreTextCls: 'text-lime-300',
+            metaMatchesId: '__futsal_matches_meta__',
+            metaMatchesPrefix: '__FUTSAL_MATCHES_META__:',
+            metaTeamsId: '__futsal_teams_meta__',
+            metaTeamsPrefix: '__FUTSAL_TEAMS_META__:',
+            isSetBased: false,
+          },
+          {
+            id: 'football',
+            name: 'ฟุตบอล',
+            icon: '⚽',
+            file: 'football-sports-report.html',
+            ruleSummary: 'เฉพาะสาย A • ชนะ 3 เสมอ 1 แพ้/ไม่มา 0',
+            gradient: 'from-green-700 to-emerald-800',
+            badgeCls: 'bg-green-50 text-green-800 border-green-200',
+            btnCls: 'bg-green-700 hover:bg-green-800 text-white',
+            scoreTextCls: 'text-amber-300',
+            metaMatchesId: '__football_matches_meta__',
+            metaMatchesPrefix: '__FOOTBALL_MATCHES_META__:',
+            metaTeamsId: '__football_teams_meta__',
+            metaTeamsPrefix: '__FOOTBALL_TEAMS_META__:',
+            isSetBased: false,
+          },
+          {
+            id: 'petanque',
+            name: 'เปตอง',
+            icon: '🎯',
+            file: 'petanque-sports-report.html',
+            ruleSummary: 'สาย A/B (11 แต้ม) • รอบรองฯ/ชิงฯ (13 แต้ม • ที่ 3 ร่วม)',
+            gradient: 'from-stone-700 to-amber-700',
+            badgeCls: 'bg-amber-50 text-amber-900 border-amber-200',
+            btnCls: 'bg-amber-600 hover:bg-amber-700 text-white',
+            scoreTextCls: 'text-amber-300',
+            metaMatchesId: '__petanque_matches_meta__',
+            metaMatchesPrefix: '__PETANQUE_MATCHES_META__:',
+            metaTeamsId: '__petanque_teams_meta__',
+            metaTeamsPrefix: '__PETANQUE_TEAMS_META__:',
+            isSetBased: false,
+            jointThirdFromSemi: true,
+          },
+          {
+            id: 'tabletennis',
+            name: 'เทเบิลเทนนิส',
+            icon: '🏓',
+            file: 'table-tennis-sports-report.html',
+            ruleSummary: 'สาย A/B • ชนะ 3 ใน 5 เกม (เกมละ 11 แต้ม)',
+            gradient: 'from-blue-800 to-rose-600',
+            badgeCls: 'bg-rose-50 text-rose-800 border-rose-200',
+            btnCls: 'bg-rose-600 hover:bg-rose-700 text-white',
+            scoreTextCls: 'text-rose-300',
+            metaMatchesId: '__tt_matches_meta__',
+            metaMatchesPrefix: '__TT_MATCHES_META__:',
+            metaTeamsId: '__tt_teams_meta__',
+            metaTeamsPrefix: '__TT_TEAMS_META__:',
+            isSetBased: true,
+          },
+          {
+            id: 'woodball',
+            name: 'วู้ดบอล',
+            icon: '⛳',
+            file: 'woodball-sports-report.html',
+            ruleSummary: 'STROKE (36 เกท • สูงสุด 10/เกท) & FAIRWAY (แพ้คัดออก)',
+            gradient: 'from-lime-700 to-amber-800',
+            badgeCls: 'bg-lime-50 text-lime-800 border-lime-200',
+            btnCls: 'bg-lime-700 hover:bg-lime-800 text-white',
+            scoreTextCls: 'text-lime-300',
+            metaMatchesId: '__wb_matches_meta__',
+            metaMatchesPrefix: '__WB_MATCHES_META__:',
+            metaTeamsId: '__wb_teams_meta__',
+            metaTeamsPrefix: '__WB_TEAMS_META__:',
+            isSetBased: false,
+          },
+          {
+            id: 'esport_rov',
+            name: 'E-SPORT (ROV)',
+            icon: '🎮',
+            file: 'esport-rov-sports-report.html',
+            ruleSummary: 'น็อคเอาท์ (แพ้ตกรอบ) • ชนะ 2 ใน 3 เกม (Bo3)',
+            gradient: 'from-violet-700 to-cyan-600',
+            badgeCls: 'bg-violet-50 text-violet-800 border-violet-200',
+            btnCls: 'bg-violet-600 hover:bg-violet-700 text-white',
+            scoreTextCls: 'text-cyan-300',
+            metaMatchesId: '__rov_matches_meta__',
+            metaMatchesPrefix: '__ROV_MATCHES_META__:',
+            metaTeamsId: '__rov_teams_meta__',
+            metaTeamsPrefix: '__ROV_TEAMS_META__:',
+            isSetBased: false,
+            isBo3Games: true,
+          },
+          {
+            id: 'athletics',
+            name: 'กรีฑา',
+            icon: '🏃',
+            file: 'athletics-sports-report.html',
+            ruleSummary: 'ลู่–ลาน 4 รุ่น (รวม 3000/5000 ม.) • 🥇ทอง 🥈เงิน 🎖️เข้าร่วม',
+            gradient: 'from-red-700 to-amber-600',
+            badgeCls: 'bg-red-50 text-red-800 border-red-200',
+            btnCls: 'bg-red-700 hover:bg-red-800 text-white',
+            scoreTextCls: 'text-amber-300',
+            metaMatchesId: '__athletics_events_meta__',
+            metaMatchesPrefix: '__ATHLETICS_EVENTS_META__:',
+            metaTeamsId: '__athletics_teams_meta__',
+            metaTeamsPrefix: '__ATHLETICS_TEAMS_META__:',
+            isSetBased: false,
+            isAthletics: true,
+          },
+        ];
+
+        const state = {
+          isAdmin: false,
+          adminUsername: 'admin',
+          adminPassword: '1234',
+          pendingOpenSettings: false,
+          sheetUrl: DEFAULT_SHEET_URL,
+          logoSrc: DEFAULT_LOGO_SRC,
+          matches: [],
+          athleticsEvents: [],
+          teamsByName: new Map(),
+          medalSportFilter: 'all',
+          feedTab: 'finished',
+          feedSportFilter: 'all',
+          lastSyncTime: '',
+          countdown: 60,
+        };
+
+        // ==================== ฟังก์ชันพื้นฐาน (Utilities) ====================
+        const escapeHtml = (val) =>
+          String(val == null ? '' : val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const formatThaiDate = (dt) => {
+          const d = dt instanceof Date ? dt : new Date();
+          const days = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+          const months = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+          return days[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + months[d.getMonth()] + ' พ.ศ. ' + (d.getFullYear() + 543);
+        };
+
+        const showToast = (msg, type = 'info') => {
+          const container = document.getElementById('toast-container');
+          if (!container) return;
+          const colors = {
+            info: 'bg-slate-900 text-white border-slate-700',
+            success: 'bg-emerald-700 text-white border-emerald-500',
+            warning: 'bg-amber-600 text-white border-amber-400',
+            error: 'bg-red-700 text-white border-red-500',
+          };
+          const el = document.createElement('div');
+          el.className = 'px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium ' + (colors[type] || colors.info);
+          el.textContent = msg;
+          container.appendChild(el);
+          setTimeout(() => el.remove(), 3200);
+        };
+
+        const copyText = (text, successMsg) => {
+          const buf = document.getElementById('hidden-copy-buffer');
+          if (!buf) return;
+          buf.value = text;
+          buf.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg || 'คัดลอกข้อความเรียบร้อยแล้ว', 'success');
+          } catch (_) {
+            showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง', 'warning');
+          }
+        };
+
+        const getSportConfig = (sportId) => SPORTS_CONFIG.find((s) => s.id === sportId) || SPORTS_CONFIG[0];
+
+        const normalizeGroup = (val) => {
+          const raw = String(val || '').trim().toUpperCase();
+          if (!raw) return 'A';
+          if (raw === 'สาย A' || raw === 'สายA') return 'A';
+          if (raw === 'สาย B' || raw === 'สายB') return 'B';
+          if (raw === 'สาย C' || raw === 'สายC') return 'C';
+          if (raw === 'สาย D' || raw === 'สายD') return 'D';
+          if (raw === 'GRAND FINAL' || raw === 'รอบชิงชนะเลิศ') return 'FINAL';
+          if (raw === 'THIRD' || raw === 'รอบชิงอันดับ 3') return '3RD';
+          if (raw === 'SEMI1') return 'SF1';
+          if (raw === 'SEMI2') return 'SF2';
+          return raw;
+        };
+
+        // ตรวจสอบว่ากำลังเปิดอยู่ในกรอบ Preview (about:srcdoc / blob:) หรือไม่ เพื่อป้องกันลิงก์ข้ามไฟล์เด้งไป about:blank
+        const isPreviewSandbox = () => {
+          try {
+            const href = String(window.location && window.location.href ? window.location.href : '');
+            const proto = String(window.location && window.location.protocol ? window.location.protocol : '');
+            if (proto === 'about:' || proto === 'blob:' || proto === 'data:' || href.indexOf('about:srcdoc') === 0) return true;
+            return false;
+          } catch (_) {
+            return true;
+          }
+        };
+
+        const getStageLabel = (grp) => {
+          const g = normalizeGroup(grp);
+          if (g === 'FINAL') return '🏆 รอบชิงชนะเลิศ';
+          if (g === '3RD') return '🥉 รอบชิงอันดับ 3';
+          if (g === 'SF1') return '🔥 รอบรองฯ #1';
+          if (g === 'SF2') return '🔥 รอบรองฯ #2';
+          if (g === 'SF') return '🔥 รอบรองชนะเลิศ';
+          if (g.indexOf('QF') === 0) return '⚡ รอบ 8 ทีม #' + g.slice(2);
+          if (g.indexOf('R16_') === 0) return '⚔️ รอบ 16 ทีม #' + g.replace('R16_', '');
+          if (g === 'KO') return '⚡ รอบน็อกเอาต์';
+          if (g === 'A' || g === 'B' || g === 'C' || g === 'D') return 'สาย ' + g;
+          return g;
+        };
+
+        const renderTeamBadge = (teamName) => {
+          const meta = state.teamsByName.get(String(teamName || '').trim());
+          if (!meta || !meta.shortName) return '';
+          return (
+            '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold text-white shrink-0" style="background-color:' +
+            escapeHtml(meta.color || '#334155') +
+            ';">' +
+            escapeHtml(meta.shortName) +
+            '</span>'
+          );
+        };
+
+        // ==================== Local Cache, Logo & Auth UI ====================
+        const saveCache = () => {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                adminUsername: state.adminUsername,
+                adminPassword: state.adminPassword,
+                sheetUrl: state.sheetUrl,
+                logoSrc: state.logoSrc,
+                lastSyncTime: state.lastSyncTime,
+                matches: state.matches,
+                athleticsEvents: state.athleticsEvents,
+                teams: Array.from(state.teamsByName.values()),
+              })
+            );
+          } catch (_) {}
+        };
+
+        const loadCache = () => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed.adminUsername) state.adminUsername = parsed.adminUsername;
+            if (parsed.adminPassword) state.adminPassword = parsed.adminPassword;
+            if (parsed.sheetUrl) state.sheetUrl = parsed.sheetUrl;
+            if (parsed.logoSrc) state.logoSrc = parsed.logoSrc;
+            if (parsed.lastSyncTime) state.lastSyncTime = parsed.lastSyncTime;
+            if (Array.isArray(parsed.matches)) state.matches = parsed.matches;
+            if (Array.isArray(parsed.athleticsEvents)) state.athleticsEvents = parsed.athleticsEvents;
+            if (Array.isArray(parsed.teams)) {
+              const map = new Map();
+              parsed.teams.forEach((t) => {
+                if (t && t.name) map.set(t.name, t);
+              });
+              state.teamsByName = map;
+            }
+          } catch (_) {}
+        };
+
+        const applyAuthUI = () => {
+          const adminCtrls = document.getElementById('portal-admin-controls');
+          const adminBadge = document.getElementById('portal-admin-badge');
+          const lockIcon = document.getElementById('settings-btn-lock-icon');
+          const logoHover = document.getElementById('portal-logo-hover-label');
+          if (adminCtrls) adminCtrls.classList.toggle('hidden', !state.isAdmin);
+          if (adminBadge) adminBadge.textContent = state.adminUsername || 'admin';
+          if (lockIcon) lockIcon.textContent = state.isAdmin ? '🔓' : '🔒';
+          if (logoHover) logoHover.textContent = state.isAdmin ? '🖼️ เปลี่ยนรูป' : '🔐 ล็อกอินตั้งค่า';
+        };
+
+        const applyLogoUI = () => {
+          const img = document.getElementById('portal-logo-img');
+          const fallback = document.getElementById('portal-logo-fallback');
+          const qrLogo = document.getElementById('qr-logo-img');
+          if (!img || !fallback) return;
+
+          const src = (state.logoSrc || DEFAULT_LOGO_SRC).trim();
+          img.onload = () => {
+            img.classList.remove('hidden');
+            fallback.classList.add('hidden');
+            if (qrLogo) {
+              qrLogo.src = src;
+              qrLogo.classList.remove('hidden');
+            }
+          };
+          img.onerror = () => {
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
+            if (qrLogo) qrLogo.classList.add('hidden');
+          };
+          img.src = src;
+        };
+
+        const updateSyncBadge = (status, text) => {
+          const badge = document.getElementById('sync-status-badge');
+          const timeEl = document.getElementById('sync-last-time');
+          if (!badge) return;
+          if (status === 'online') {
+            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-semibold';
+            badge.textContent = text || '🟢 เชื่อมต่อ Google Sheets สดแล้ว (ครบ 10 ชนิดกีฬา)';
+          } else if (status === 'syncing') {
+            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 font-semibold';
+            badge.textContent = text || '🔄 กำลังดึงข้อมูลสดจาก Google Sheets...';
+          } else {
+            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 font-semibold';
+            badge.textContent = text || '🟡 แสดงข้อมูลล่าสุดที่เก็บไว้ในเครื่อง';
+          }
+          if (timeEl && state.lastSyncTime) {
+            timeEl.textContent = 'อัปเดตล่าสุด: ' + state.lastSyncTime;
+          }
+        };
+
+        // ==================== อ่านข้อมูลสดจาก Google Sheets (Read-Only) ====================
+        const parseMetaJson = (row, prefix) => {
+          if (!row) return null;
+          const rawName = String(row.name || '');
+          const rawStr = rawName.indexOf(prefix) === 0 ? rawName.slice(prefix.length) : String(row.shortName || '');
+          if (!rawStr) return null;
+          try {
+            return JSON.parse(rawStr);
+          } catch (_) {
+            return null;
+          }
+        };
+
+        const fetchJsonp = (url) =>
+          new Promise((resolve, reject) => {
+            const cbName = '__portal_jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            const script = document.createElement('script');
+            const timer = setTimeout(() => {
+              cleanup();
+              reject(new Error('JSONP timeout'));
+            }, 9000);
+            function cleanup() {
+              clearTimeout(timer);
+              try {
+                delete window[cbName];
+              } catch (_) {
+                window[cbName] = undefined;
+              }
+              if (script.parentNode) script.parentNode.removeChild(script);
+            }
+            window[cbName] = (data) => {
+              cleanup();
+              resolve(data);
+            };
+            script.onerror = () => {
+              cleanup();
+              reject(new Error('JSONP error'));
+            };
+            script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + cbName;
+            document.head.appendChild(script);
+          });
+
+        const fetchSheetReadJson = async (url) => {
+          const readUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'action=read&_ts=' + Date.now();
+          try {
+            const res = await fetch(readUrl, { method: 'GET', redirect: 'follow' });
+            return JSON.parse(await res.text());
+          } catch (_) {
+            return await fetchJsonp(readUrl);
+          }
+        };
+
+        const syncFromSheet = async (showNotice = false) => {
+          const url = (state.sheetUrl || '').trim();
+          if (!url) {
+            updateSyncBadge('offline', '🟡 ยังไม่ได้ตั้งค่า Google Sheets URL');
+            return;
+          }
+          updateSyncBadge('syncing');
+          try {
+            const json = await fetchSheetReadJson(url);
+            const payload = (json && json.data ? json.data : json) || {};
+            const allTeams = Array.isArray(payload.teams) ? payload.teams : [];
+            const allMatches = Array.isArray(payload.matches) ? payload.matches : [];
+
+            // อ่านเมตาเดต้าคู่แข่งขันของทุกกีฬา
+            const matchesMetaBySport = {};
+            const teamsMetaBySport = {};
+            let parsedAthleticsEvents = [];
+
+            SPORTS_CONFIG.forEach((sp) => {
+              const mRow = allTeams.find((t) => t && (t.id === sp.metaMatchesId || String(t.name || '').indexOf(sp.metaMatchesPrefix) === 0));
+              if (sp.isAthletics) {
+                const arr = parseMetaJson(mRow, sp.metaMatchesPrefix);
+                if (Array.isArray(arr)) parsedAthleticsEvents = arr;
+              } else {
+                matchesMetaBySport[sp.id] = parseMetaJson(mRow, sp.metaMatchesPrefix) || {};
+              }
+              const tRow = allTeams.find((t) => t && (t.id === sp.metaTeamsId || String(t.name || '').indexOf(sp.metaTeamsPrefix) === 0));
+              teamsMetaBySport[sp.id] = parseMetaJson(tRow, sp.metaTeamsPrefix) || {};
+            });
+
+            // สร้างแผนที่ข้อมูลโรงเรียน/ทีม (ชื่อย่อ + สี)
+            const teamsMap = new Map();
+            allTeams.forEach((t) => {
+              if (!t || !t.name || String(t.division || '') === '__META__') return;
+              if (String(t.id || '').indexOf('__') === 0) return;
+              const spId = t.sportId || 'basketball';
+              const meta = (teamsMetaBySport[spId] && teamsMetaBySport[spId][t.id]) || null;
+              const name = String(t.name).trim();
+              if (!name) return;
+              const shortName = String(t.shortName || (meta && meta.s) || '').trim();
+              const color = String(t.color || (meta && meta.c) || '').trim();
+              if (!teamsMap.has(name) || (shortName && !teamsMap.get(name).shortName)) {
+                teamsMap.set(name, { name, shortName, color });
+              }
+            });
+            state.teamsByName = teamsMap;
+            state.athleticsEvents = parsedAthleticsEvents;
+
+            // แปลงรายการแข่งขันทุกชนิดกีฬา
+            state.matches = allMatches
+              .filter((m) => m && m.homeTeam && m.awayTeam)
+              .map((m) => {
+                const spId = m.sportId || 'basketball';
+                const spCfg = getSportConfig(spId);
+                const meta = (matchesMetaBySport[spId] && matchesMetaBySport[spId][m.id]) || null;
+                let hScore = Number(m.homeScore) || 0;
+                let aScore = Number(m.awayScore) || 0;
+
+                if (spCfg.isSetBased && meta && Array.isArray(meta.s) && meta.s.length > 0) {
+                  let hs = 0;
+                  let as = 0;
+                  meta.s.forEach((pair) => {
+                    if (Array.isArray(pair) && pair.length >= 2) {
+                      if (Number(pair[0]) > Number(pair[1])) hs += 1;
+                      else if (Number(pair[1]) > Number(pair[0])) as += 1;
+                    }
+                  });
+                  hScore = hs;
+                  aScore = as;
+                } else if (spCfg.isBo3Games && meta && Array.isArray(meta.gm)) {
+                  let hw = 0;
+                  let aw = 0;
+                  meta.gm.forEach((g) => {
+                    if (g === 'A') hw += 1;
+                    else if (g === 'B') aw += 1;
+                  });
+                  hScore = hw;
+                  aScore = aw;
+                }
+
+                return {
+                  id: m.id || '',
+                  sportId: spId,
+                  matchNo: Number(m.matchNo) || Number(m.matchNumber) || Number(meta && meta.n) || '',
+                  date: String(m.date || '').trim(),
+                  time: String(m.time || '').trim(),
+                  division: String(m.division || '').trim(),
+                  group: normalizeGroup((meta && meta.g) || m.group),
+                  league: String(m.league || '').trim(),
+                  homeTeam: String(m.homeTeam || '').trim(),
+                  awayTeam: String(m.awayTeam || '').trim(),
+                  homeScore: hScore,
+                  awayScore: aScore,
+                  homeAttendance: m.homeAttendance || (meta && meta.ha) || 'played',
+                  awayAttendance: m.awayAttendance || (meta && meta.aa) || 'played',
+                  status: String(m.status || 'upcoming').trim(),
+                  notes: String(m.notes || '').trim(),
+                };
+              });
+
+            state.lastSyncTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            state.countdown = 60;
+            saveCache();
+            updateSyncBadge('online');
+            renderAll();
+            if (showNotice) showToast('อัปเดตข้อมูลสดครบทั้ง 10 ชนิดกีฬาเรียบร้อยแล้ว', 'success');
+          } catch (err) {
+            console.warn('Portal sync error:', err);
+            updateSyncBadge('offline');
+            renderAll();
+            if (showNotice) showToast('เชื่อมต่อ Google Sheets ไม่ได้ กำลังแสดงข้อมูลล่าสุดในเครื่อง', 'warning');
+          }
+        };
+
+        // ==================== คำนวณเหรียญรางวัลรวมทุกกีฬา ====================
+        const getWinnerLoser = (m) => {
+          if (!m || m.status !== 'finished') return { winner: '', loser: '' };
+          if (!m.homeTeam || !m.awayTeam || m.homeTeam === TBD_TEAM || m.awayTeam === TBD_TEAM) return { winner: '', loser: '' };
+          if (m.homeAttendance === 'forfeit' && m.awayAttendance !== 'forfeit') return { winner: m.awayTeam, loser: m.homeTeam };
+          if (m.awayAttendance === 'forfeit' && m.homeAttendance !== 'forfeit') return { winner: m.homeTeam, loser: m.awayTeam };
+          if (m.homeScore > m.awayScore) return { winner: m.homeTeam, loser: m.awayTeam };
+          if (m.awayScore > m.homeScore) return { winner: m.awayTeam, loser: m.homeTeam };
+          return { winner: '', loser: '' };
+        };
+
+        const computeOverallMedals = (sportFilter) => {
+          const map = new Map();
+          const addMedal = (teamName, medalKey) => {
+            const name = String(teamName || '').trim();
+            if (!name || name === TBD_TEAM) return;
+            if (!map.has(name)) map.set(name, { team: name, gold: 0, silver: 0, bronze: 0 });
+            map.get(name)[medalKey] += 1;
+          };
+
+          // 1. กีฬาประเภทแมตช์ (บาสฯ, วอลเลย์ฯ, ตะกร้อ, ฟุตซอล, ฟุตบอล, เปตอง, เทเบิลเทนนิส, วู้ดบอล, ROV)
+          state.matches.forEach((m) => {
+            if (m.sportId === 'athletics') return;
+            if (sportFilter !== 'all' && m.sportId !== sportFilter) return;
+            if (m.status !== 'finished') return;
+            const spCfg = getSportConfig(m.sportId);
+            const g = normalizeGroup(m.group);
+            const wl = getWinnerLoser(m);
+            if (!wl.winner) return;
+
+            if (g === 'FINAL') {
+              addMedal(wl.winner, 'gold');
+              if (wl.loser) addMedal(wl.loser, 'silver');
+            } else if (g === '3RD') {
+              addMedal(wl.winner, 'bronze');
+            } else if (spCfg.jointThirdFromSemi && (g === 'SF1' || g === 'SF2')) {
+              if (wl.loser) addMedal(wl.loser, 'bronze');
+            }
+          });
+
+          // 2. กรีฑา (นับเหรียญทอง อันดับ 1 และเหรียญเงิน อันดับ 2 จาก athleticsEvents)
+          if (sportFilter === 'all' || sportFilter === 'athletics') {
+            (state.athleticsEvents || []).forEach((ev) => {
+              if (!ev || ev.status !== 'finished') return;
+              if (ev.rank1 && ev.rank1.school) addMedal(ev.rank1.school, 'gold');
+              if (ev.rank2 && ev.rank2.school) addMedal(ev.rank2.school, 'silver');
+            });
+          }
+
+          return Array.from(map.values())
+            .map((r) => Object.assign({}, r, { total: r.gold + r.silver + r.bronze }))
+            .sort((a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze || a.team.localeCompare(b.team, 'th'));
+        };
+
+        // ==================== หน้าต่างดูผลด่วนในโหมด Preview (ป้องกัน about:blank) ====================
+        const openSportDetailModal = (sportId) => {
+          const sp = getSportConfig(sportId);
+          const modal = document.getElementById('sport-detail-modal');
+          const header = document.getElementById('sport-detail-header');
+          const iconEl = document.getElementById('sport-detail-icon');
+          const titleEl = document.getElementById('sport-detail-title');
+          const ruleEl = document.getElementById('sport-detail-rule');
+          const fileEl = document.getElementById('sport-detail-filename');
+          const bodyEl = document.getElementById('sport-detail-body');
+          if (!modal || !bodyEl) return;
+
+          if (header) header.className = 'px-5 py-4 bg-gradient-to-r ' + sp.gradient + ' text-white flex items-center justify-between gap-3';
+          if (iconEl) iconEl.textContent = sp.icon;
+          if (titleEl) titleEl.textContent = 'รายงานผลกีฬา' + sp.name + ' ริมกกเกมส์ 2026';
+          if (ruleEl) ruleEl.textContent = sp.ruleSummary;
+          if (fileEl) fileEl.textContent = sp.file;
+
+          if (sp.isAthletics && state.athleticsEvents.length > 0) {
+            bodyEl.innerHTML = state.athleticsEvents
+              .slice(0, 30)
+              .map((ev) => {
+                const stText = ev.status === 'finished' ? '✅ ประกาศผลแล้ว' : ev.status === 'live' ? '🔴 กำลังแข่ง' : '⏳ รอแข่ง';
+                return (
+                  '<div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs space-y-1.5">' +
+                  '<div class="flex items-center justify-between gap-2 text-xs"><span class="font-extrabold text-slate-900">' + escapeHtml(ev.eventName || '') + ' (' + escapeHtml(ev.division || '') + ')</span><span class="font-bold text-slate-600">' + stText + '</span></div>' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">' +
+                  '<div class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200">🥇 ' + escapeHtml((ev.rank1 && (ev.rank1.athlete || ev.rank1.school)) || 'รอผล') + '</div>' +
+                  '<div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">🥈 ' + escapeHtml((ev.rank2 && (ev.rank2.athlete || ev.rank2.school)) || 'รอผล') + '</div>' +
+                  '<div class="px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200">🎖️ ' + escapeHtml((ev.rank3 && (ev.rank3.athlete || ev.rank3.school)) || 'รอผล') + '</div>' +
+                  '</div></div>'
+                );
+              })
+              .join('');
+          } else {
+            const spMatches = state.matches
+              .filter((m) => m.sportId === sp.id)
+              .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(a.matchNo) || 999) - (Number(b.matchNo) || 999));
+
+            if (!spMatches.length) {
+              bodyEl.innerHTML =
+                '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">' +
+                '<div class="text-4xl mb-2">' + sp.icon + '</div>' +
+                '<p class="font-bold text-slate-700">ยังไม่มีข้อมูลคู่แข่งขันของ' + escapeHtml(sp.name) + 'ใน Google Sheets</p>' +
+                '<p class="text-xs mt-1">สามารถเปิดไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">' + escapeHtml(sp.file) + '</code> จากรายการไฟล์ด้านขวาเพื่อเพิ่มข้อมูลได้ทันทีครับ</p>' +
+                '</div>';
+            } else {
+              bodyEl.innerHTML = spMatches
+                .slice(0, 40)
+                .map((m) => {
+                  const showScore = m.status === 'live' || m.status === 'finished';
+                  const stPill = m.status === 'live'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">🔴 LIVE</span>'
+                    : m.status === 'finished'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✅ จบแล้ว</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">⏳ ' + escapeHtml(m.time || '') + ' น.</span>';
+                  return (
+                    '<div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 mb-2">' +
+                    '<span>' + escapeHtml(m.date || '') + ' ' + escapeHtml(m.time || '') + ' น. • ' + escapeHtml(m.division || '') + ' • ' + escapeHtml(getStageLabel(m.group)) + '</span>' +
+                    stPill + '</div>' +
+                    '<div class="grid grid-cols-11 items-center gap-2">' +
+                    '<div class="col-span-4 text-right font-bold text-xs sm:text-sm text-slate-900 truncate">' + escapeHtml(m.homeTeam) + '</div>' +
+                    '<div class="col-span-3 text-center"><span class="inline-block px-2.5 py-1 rounded-lg bg-slate-900 ' + sp.scoreTextCls + ' font-extrabold text-xs sm:text-sm tabular-nums">' + (showScore ? m.homeScore + ' : ' + m.awayScore : 'VS') + '</span></div>' +
+                    '<div class="col-span-4 text-left font-bold text-xs sm:text-sm text-slate-900 truncate">' + escapeHtml(m.awayTeam) + '</div>' +
+                    '</div></div>'
+                  );
+                })
+                .join('');
+            }
+          }
+
+          modal.classList.remove('hidden');
+        };
+
+        const bindSmartSportLinks = (rootEl) => {
+          if (!rootEl) return;
+          rootEl.querySelectorAll('a[data-sport-link]').forEach((a) => {
+            a.addEventListener('click', (e) => {
+              if (isPreviewSandbox()) {
+                e.preventDefault();
+                openSportDetailModal(a.getAttribute('data-sport-link'));
+              }
+            });
+          });
+        };
+
+        // ==================== แสดงผลส่วนต่าง ๆ ของหน้า Portal ====================
+        const renderKpis = () => {
+          const total = state.matches.length;
+          const live = state.matches.filter((m) => m.status === 'live').length;
+          const finished = state.matches.filter((m) => m.status === 'finished').length;
+          const upcoming = state.matches.filter((m) => m.status === 'upcoming').length;
+          document.getElementById('kpi-total').textContent = total;
+          document.getElementById('kpi-live').textContent = live;
+          document.getElementById('kpi-finished').textContent = finished;
+          document.getElementById('kpi-upcoming').textContent = upcoming;
+        };
+
+        const renderLiveSpotlight = () => {
+          const section = document.getElementById('live-spotlight-section');
+          const countEl = document.getElementById('live-spotlight-count');
+          const container = document.getElementById('live-spotlight-container');
+          if (!section || !countEl || !container) return;
+
+          const liveMatches = state.matches.filter((m) => m.status === 'live');
+          if (!liveMatches.length) {
+            section.classList.add('hidden');
+            container.innerHTML = '';
+            return;
+          }
+
+          section.classList.remove('hidden');
+          countEl.textContent = liveMatches.length + ' คู่';
+          container.innerHTML = liveMatches
+            .map((m) => {
+              const sp = getSportConfig(m.sportId);
+              return (
+                '<a href="' + escapeHtml(sp.file) + '" data-sport-link="' + escapeHtml(sp.id) + '" class="block bg-white rounded-2xl border-2 border-red-200 hover:border-red-400 shadow-sm hover:shadow-md transition p-4 space-y-2.5">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold ' + sp.badgeCls + '">' + sp.icon + ' ' + escapeHtml(sp.name) + '</span>' +
+                '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">🔴 LIVE • ' + escapeHtml(m.time || '') + ' น.</span>' +
+                '</div>' +
+                '<div class="grid grid-cols-11 items-center gap-2">' +
+                '<div class="col-span-4 text-right font-bold text-xs sm:text-sm text-slate-900 truncate">' + escapeHtml(m.homeTeam) + '</div>' +
+                '<div class="col-span-3 text-center"><span class="inline-block px-2.5 py-1 rounded-xl bg-slate-900 ' + sp.scoreTextCls + ' font-extrabold text-sm tabular-nums">' + m.homeScore + ' : ' + m.awayScore + '</span></div>' +
+                '<div class="col-span-4 text-left font-bold text-xs sm:text-sm text-slate-900 truncate">' + escapeHtml(m.awayTeam) + '</div>' +
+                '</div>' +
+                '<p class="text-[11px] text-slate-500 text-center truncate">' + escapeHtml(m.division || '') + ' • ' + escapeHtml(getStageLabel(m.group)) + '</p>' +
+                '</a>'
+              );
+            })
+            .join('');
+          bindSmartSportLinks(container);
+        };
+
+        const renderSportsCards = () => {
+          const container = document.getElementById('sports-cards-container');
+          if (!container) return;
+
+          container.innerHTML = SPORTS_CONFIG.map((sp) => {
+            const spMatches = state.matches.filter((m) => m.sportId === sp.id);
+            const liveCnt = spMatches.filter((m) => m.status === 'live').length;
+            const finCnt = spMatches.filter((m) => m.status === 'finished').length;
+            const upCnt = spMatches.filter((m) => m.status === 'upcoming').length;
+
+            return (
+              '<article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition overflow-hidden flex flex-col justify-between">' +
+              '<div>' +
+              '<div class="p-4 bg-gradient-to-r ' + sp.gradient + ' text-white flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">' + sp.icon + '</div>' +
+              '<div class="min-w-0"><h3 class="text-base font-extrabold leading-tight truncate">' + escapeHtml(sp.name) + '</h3>' +
+              '<p class="text-[10px] text-white/85 truncate mt-0.5">' + spMatches.length + ' รายการ</p></div>' +
+              '</div>' +
+              (liveCnt > 0 ? '<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold animate-pulse shrink-0">🔴 ' + liveCnt + '</span>' : '') +
+              '</div>' +
+              '<div class="p-4 space-y-3">' +
+              '<p class="text-[11px] text-slate-600 leading-relaxed min-h-[2.2rem]">' + escapeHtml(sp.ruleSummary) + '</p>' +
+              '<div class="grid grid-cols-3 gap-1.5 text-center">' +
+              '<div class="rounded-xl bg-red-50/70 py-1.5"><p class="text-[10px] text-red-600 font-semibold">สด</p><p class="text-sm font-extrabold text-red-600 tabular-nums">' + liveCnt + '</p></div>' +
+              '<div class="rounded-xl bg-emerald-50/70 py-1.5"><p class="text-[10px] text-emerald-700 font-semibold">จบแล้ว</p><p class="text-sm font-extrabold text-emerald-600 tabular-nums">' + finCnt + '</p></div>' +
+              '<div class="rounded-xl bg-slate-100 py-1.5"><p class="text-[10px] text-slate-600 font-semibold">รอแข่ง</p><p class="text-sm font-extrabold text-slate-700 tabular-nums">' + upCnt + '</p></div>' +
+              '</div></div></div>' +
+              '<div class="px-4 pb-4">' +
+              '<a href="' + escapeHtml(sp.file) + '" data-sport-link="' + escapeHtml(sp.id) + '" class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-bold text-xs shadow-xs transition ' + sp.btnCls + '">' +
+              '<span>เข้าดูผลและตารางคะแนน</span><span>→</span></a>' +
+              '</div></article>'
+            );
+          }).join('');
+
+          bindSmartSportLinks(container);
+        };
+
+        const renderMedalTable = () => {
+          const tbody = document.getElementById('medal-table-body');
+          if (!tbody) return;
+          const rows = computeOverallMedals(state.medalSportFilter);
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">ยังไม่มีผลการแข่งขันรอบชิงชนะเลิศที่จบแล้วในเงื่อนไขที่เลือก</td></tr>';
+            return;
+          }
+          tbody.innerHTML = rows
+            .map((r, idx) => {
+              const rankIcon = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
+              return (
+                '<tr class="hover:bg-amber-50/40 transition">' +
+                '<td class="py-3 px-4 text-center font-extrabold">' + rankIcon + '</td>' +
+                '<td class="py-3 px-4 font-bold text-slate-900"><div class="flex items-center gap-2">' + renderTeamBadge(r.team) + '<span>' + escapeHtml(r.team) + '</span></div></td>' +
+                '<td class="py-3 px-3 text-center font-extrabold text-amber-700 bg-amber-50/40 tabular-nums">' + r.gold + '</td>' +
+                '<td class="py-3 px-3 text-center font-bold text-slate-600 bg-slate-50/70 tabular-nums">' + r.silver + '</td>' +
+                '<td class="py-3 px-3 text-center font-bold text-orange-700 bg-orange-50/40 tabular-nums">' + r.bronze + '</td>' +
+                '<td class="py-3 px-4 text-center font-extrabold text-slate-900 bg-slate-100/80 tabular-nums">' + r.total + '</td>' +
+                '</tr>'
+              );
+            })
+            .join('');
+        };
+
+        const renderFeedMatches = () => {
+          const container = document.getElementById('feed-matches-container');
+          if (!container) return;
+
+          const filtered = state.matches
+            .filter((m) => {
+              if (m.status !== state.feedTab) return false;
+              if (state.feedSportFilter !== 'all' && m.sportId !== state.feedSportFilter) return false;
+              return true;
+            })
+            .sort((a, b) => {
+              if (state.feedTab === 'upcoming') {
+                return String(a.date || '').localeCompare(String(b.date || '')) || String(a.time || '').localeCompare(String(b.time || ''));
+              }
+              return String(b.date || '').localeCompare(String(a.date || '')) || String(b.time || '').localeCompare(String(a.time || ''));
+            })
+            .slice(0, 12);
+
+          if (!filtered.length) {
+            container.innerHTML = '<div class="md:col-span-2 py-8 text-center text-xs sm:text-sm text-slate-400 border border-dashed border-slate-200 rounded-2xl">ยังไม่มีรายการแข่งขันในหมวดหมู่นี้</div>';
+            return;
+          }
+
+          container.innerHTML = filtered
+            .map((m) => {
+              const sp = getSportConfig(m.sportId);
+              const showScore = m.status === 'live' || m.status === 'finished';
+              return (
+                '<a href="' + escapeHtml(sp.file) + '" data-sport-link="' + escapeHtml(sp.id) + '" class="block rounded-xl border border-slate-200/90 hover:border-slate-300 bg-slate-50/60 hover:bg-white p-3.5 transition">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ' + sp.badgeCls + '">' + sp.icon + ' ' + escapeHtml(sp.name) + '</span>' +
+                '<span class="text-[11px] text-slate-500">' + escapeHtml(m.division || '') + ' • ' + escapeHtml(getStageLabel(m.group)) + '</span>' +
+                '</div>' +
+                '<span class="text-[11px] font-semibold text-slate-500 tabular-nums">' + escapeHtml(m.date || '') + ' ' + escapeHtml(m.time || '') + ' น.</span>' +
+                '</div>' +
+                '<div class="grid grid-cols-11 items-center gap-2">' +
+                '<div class="col-span-4 text-right font-bold text-xs sm:text-sm text-slate-900 truncate">' + escapeHtml(m.homeTeam) + '</div>' +
+                '<div class="col-span-3 text-center"><span class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-900 ' + sp.scoreTextCls + ' font-extrabold text-xs sm:text-sm tabular-nums">' + (showScore ? m.homeScore + ' : ' + m.awayScore : 'VS') + '</span></div>' +
+                '<div class="col-span-4 text-left font-bold text-xs sm:text-sm text-slate-900 truncate">' + escapeHtml(m.awayTeam) + '</div>' +
+                '</div></a>'
+              );
+            })
+            .join('');
+          bindSmartSportLinks(container);
+        };
+
+        const renderAll = () => {
+          renderKpis();
+          renderLiveSpotlight();
+          renderSportsCards();
+          renderMedalTable();
+          renderFeedMatches();
+        };
+
+        // ==================== เชื่อมปุ่มและ Event Listeners ====================
+        const updateFullscreenButtonUI = (isExpanded) => {
+          document.body.classList.toggle('is-fullscreen-mode', isExpanded);
+          const iconEl = document.getElementById('fullscreen-btn-icon');
+          const textEl = document.getElementById('fullscreen-btn-text');
+          const btnEl = document.getElementById('btn-toggle-fullscreen');
+          if (iconEl) iconEl.textContent = isExpanded ? '🗗' : '⛶';
+          if (textEl) textEl.textContent = isExpanded ? 'ย่อหน้าจอ' : 'เต็มหน้าจอ';
+          if (btnEl) btnEl.title = isExpanded ? 'ออกจากโหมดเต็มหน้าจอ' : 'ขยายเต็มหน้าจอ';
+        };
+
+        const toggleFullscreenMode = async () => {
+          const appShell = document.getElementById('app-shell');
+          const nativeFsElement = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+          let isInIframe = false;
+          try {
+            isInIframe = window.self !== window.top;
+          } catch (_) {
+            isInIframe = true;
+          }
+
+          if (nativeFsElement) {
+            try {
+              if (document.exitFullscreen) await document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+              else if (document.msExitFullscreen) document.msExitFullscreen();
+            } catch (_) {}
+            updateFullscreenButtonUI(false);
+            return;
+          }
+          if (document.body.classList.contains('is-fullscreen-mode')) {
+            updateFullscreenButtonUI(false);
+            return;
+          }
+          if (isInIframe || !appShell) {
+            updateFullscreenButtonUI(true);
+            showToast('ขยายเต็มความกว้างหน้าจอแล้ว (กดอีกครั้งเพื่อย่อกลับ)', 'info');
+            return;
+          }
+          const reqFs = appShell.requestFullscreen || appShell.webkitRequestFullscreen || appShell.msRequestFullscreen;
+          if (typeof reqFs === 'function') {
+            try {
+              const maybePromise = reqFs.call(appShell);
+              if (maybePromise && typeof maybePromise.then === 'function') await maybePromise;
+              updateFullscreenButtonUI(true);
+              return;
+            } catch (_) {}
+          }
+          updateFullscreenButtonUI(true);
+          showToast('ขยายเต็มความกว้างหน้าจอแล้ว (กดอีกครั้งเพื่อย่อกลับ)', 'info');
+        };
+
+        const bindEvents = () => {
+          const fsBtn = document.getElementById('btn-toggle-fullscreen');
+          if (fsBtn) fsBtn.addEventListener('click', toggleFullscreenMode);
+          const onFsChange = () => updateFullscreenButtonUI(Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement));
+          document.addEventListener('fullscreenchange', onFsChange);
+          document.addEventListener('webkitfullscreenchange', onFsChange);
+
+          document.getElementById('btn-refresh-now').addEventListener('click', () => syncFromSheet(true));
+
+          // QR Code & Copy Link
+          document.getElementById('btn-open-qr').addEventListener('click', () => {
+            const currentUrl = isPreviewSandbox() ? 'https://rimkok-games-2026.netlify.app/' : window.location.href;
+            document.getElementById('qr-url-input').value = currentUrl;
+            document.getElementById('qr-code-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(currentUrl);
+            document.getElementById('qr-modal').classList.remove('hidden');
+          });
+          document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('qr-modal').classList.add('hidden'));
+          document.getElementById('btn-copy-qr-url').addEventListener('click', () => copyText(document.getElementById('qr-url-input').value, 'คัดลอกลิงก์ศูนย์รวมกีฬาแล้ว'));
+          document.getElementById('btn-copy-portal-link').addEventListener('click', () => {
+            const currentUrl = isPreviewSandbox() ? 'https://rimkok-games-2026.netlify.app/' : window.location.href;
+            copyText(currentUrl, 'คัดลอกลิงก์หน้าศูนย์รวมกีฬาแล้ว');
+          });
+
+          // Sport Quick View Modal
+          document.getElementById('btn-close-sport-detail').addEventListener('click', () => document.getElementById('sport-detail-modal').classList.add('hidden'));
+          document.getElementById('sport-detail-modal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'sport-detail-modal') document.getElementById('sport-detail-modal').classList.add('hidden');
+          });
+
+          // Medal Filter & Copy LINE
+          document.getElementById('medal-sport-filter').addEventListener('change', (e) => {
+            state.medalSportFilter = e.target.value;
+            renderMedalTable();
+          });
+          document.getElementById('btn-copy-medals-line').addEventListener('click', () => {
+            const rows = computeOverallMedals(state.medalSportFilter);
+            const spName = state.medalSportFilter === 'all' ? 'รวมทุกชนิดกีฬา (10 กีฬา)' : getSportConfig(state.medalSportFilter).name;
+            const lines = ['🏅 สรุปเหรียญรางวัล ริมกกเกมส์ 2026', 'หมวด: ' + spName, '--------------------------------'];
+            if (!rows.length) {
+              lines.push('ยังไม่มีผลการแข่งขันรอบชิงชนะเลิศ');
+            } else {
+              rows.forEach((r, i) => {
+                lines.push((i + 1) + '. ' + r.team + ' — 🥇' + r.gold + ' 🥈' + r.silver + ' 🥉' + r.bronze + ' (รวม ' + r.total + ')');
+              });
+            }
+            copyText(lines.join('\n'), 'คัดลอกตารางสรุปเหรียญรางวัลส่ง LINE แล้ว');
+          });
+
+          // Feed Tabs & Sport Filter
+          document.querySelectorAll('.feed-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.feedTab = btn.getAttribute('data-feed-tab');
+              document.querySelectorAll('.feed-tab-btn').forEach((b) => {
+                const active = b.getAttribute('data-feed-tab') === state.feedTab;
+                b.className = 'feed-tab-btn px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ' + (active ? 'font-bold bg-white text-emerald-700 shadow-2xs' : 'font-semibold text-slate-600 hover:text-slate-900');
+              });
+              renderFeedMatches();
+            });
+          });
+          document.getElementById('feed-sport-filter').addEventListener('change', (e) => {
+            state.feedSportFilter = e.target.value;
+            renderFeedMatches();
+          });
+
+          // Settings Modal & Logo Picker (ป้องกันด้วยระบบ Login Admin)
+          const openLoginModal = (openSettingsAfter = false) => {
+            state.pendingOpenSettings = openSettingsAfter;
+            const userInput = document.getElementById('login-username');
+            const passInput = document.getElementById('login-password');
+            const errEl = document.getElementById('login-error-msg');
+            if (userInput) userInput.value = state.adminUsername || 'admin';
+            if (passInput) passInput.value = '';
+            if (errEl) errEl.classList.add('hidden');
+            document.getElementById('login-modal').classList.remove('hidden');
+            if (passInput) passInput.focus();
+          };
+
+          const openSettingsModal = () => {
+            if (!state.isAdmin) {
+              openLoginModal(true);
+              return;
+            }
+            document.getElementById('sheet-url-input').value = state.sheetUrl || DEFAULT_SHEET_URL;
+            const logoInput = document.getElementById('logo-url-input');
+            if (logoInput) {
+              logoInput.value = state.logoSrc && state.logoSrc.indexOf('data:') === 0 ? '(กำลังใช้รูปที่อัปโหลดจากเครื่อง)' : state.logoSrc || DEFAULT_LOGO_SRC;
+            }
+            const adminUserInput = document.getElementById('settings-admin-username');
+            const adminPassInput = document.getElementById('settings-admin-password');
+            if (adminUserInput) adminUserInput.value = state.adminUsername || 'admin';
+            if (adminPassInput) adminPassInput.value = '';
+            document.getElementById('settings-modal').classList.remove('hidden');
+          };
+
+          const handleLogout = () => {
+            state.isAdmin = false;
+            document.getElementById('settings-modal').classList.add('hidden');
+            applyAuthUI();
+            showToast('ออกจากระบบ Admin แล้ว (ล็อกเมนูตั้งค่าเรียบร้อย)', 'info');
+          };
+
+          document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+          document.getElementById('btn-logo-trigger').addEventListener('click', openSettingsModal);
+          document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+          document.getElementById('btn-portal-logout').addEventListener('click', handleLogout);
+          document.getElementById('btn-modal-logout').addEventListener('click', handleLogout);
+
+          document.getElementById('btn-close-login').addEventListener('click', () => {
+            state.pendingOpenSettings = false;
+            document.getElementById('login-modal').classList.add('hidden');
+          });
+          document.getElementById('login-modal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'login-modal') {
+              state.pendingOpenSettings = false;
+              document.getElementById('login-modal').classList.add('hidden');
+            }
+          });
+          document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error-msg');
+            if (u === state.adminUsername && p === state.adminPassword) {
+              state.isAdmin = true;
+              if (errEl) errEl.classList.add('hidden');
+              document.getElementById('login-modal').classList.add('hidden');
+              applyAuthUI();
+              showToast('เข้าสู่ระบบ Admin สำเร็จ', 'success');
+              if (state.pendingOpenSettings) {
+                state.pendingOpenSettings = false;
+                openSettingsModal();
+              }
+            } else {
+              if (errEl) {
+                errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+                errEl.classList.remove('hidden');
+              }
+            }
+          });
+
+          document.getElementById('btn-save-admin-account').addEventListener('click', () => {
+            if (!state.isAdmin) return;
+            const newUser = document.getElementById('settings-admin-username').value.trim();
+            const newPass = document.getElementById('settings-admin-password').value;
+            if (newUser.length < 3) {
+              showToast('ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร', 'warning');
+              return;
+            }
+            state.adminUsername = newUser;
+            if (newPass) {
+              if (newPass.length < 4) {
+                showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'warning');
+                return;
+              }
+              state.adminPassword = newPass;
+            }
+            document.getElementById('settings-admin-password').value = '';
+            saveCache();
+            applyAuthUI();
+            showToast(newPass ? 'อัปเดตชื่อผู้ใช้และรหัสผ่าน Admin เรียบร้อยแล้ว' : 'เปลี่ยนชื่อผู้ใช้ Admin เป็น "' + newUser + '" แล้ว', 'success');
+          });
+
+          document.getElementById('logo-file-input').addEventListener('change', (e) => {
+            if (!state.isAdmin) return;
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.logoSrc = String(reader.result || DEFAULT_LOGO_SRC);
+              document.getElementById('logo-url-input').value = '(กำลังใช้รูปที่อัปโหลดจากเครื่อง)';
+              saveCache();
+              applyLogoUI();
+              showToast('อัปเดตรูปโลโก้เรียบร้อยแล้ว', 'success');
+            };
+            reader.readAsDataURL(file);
+          });
+
+          document.getElementById('btn-reset-logo').addEventListener('click', () => {
+            if (!state.isAdmin) return;
+            state.logoSrc = DEFAULT_LOGO_SRC;
+            document.getElementById('logo-url-input').value = DEFAULT_LOGO_SRC;
+            saveCache();
+            applyLogoUI();
+            showToast('รีเซ็ตโลโก้กลับเป็นไฟล์เริ่มต้นแล้ว', 'info');
+          });
+
+          document.getElementById('btn-reset-sheet-url').addEventListener('click', () => {
+            document.getElementById('sheet-url-input').value = DEFAULT_SHEET_URL;
+          });
+
+          document.getElementById('btn-save-sheet-url').addEventListener('click', async () => {
+            if (!state.isAdmin) return;
+            const urlVal = document.getElementById('sheet-url-input').value.trim() || DEFAULT_SHEET_URL;
+            const logoVal = document.getElementById('logo-url-input').value.trim();
+            state.sheetUrl = urlVal;
+            if (logoVal && logoVal.indexOf('(กำลังใช้รูปที่อัปโหลด') !== 0) {
+              state.logoSrc = logoVal;
+            }
+            saveCache();
+            applyLogoUI();
+            document.getElementById('settings-modal').classList.add('hidden');
+            await syncFromSheet(true);
+          });
+        };
+
+        // ==================== เริ่มต้นทำงาน ====================
+        const initApp = () => {
+          try {
+            document.getElementById('header-thai-date').textContent = formatThaiDate(new Date());
+            loadCache();
+            applyLogoUI();
+            applyAuthUI();
+            bindEvents();
+            renderAll();
+            syncFromSheet(false);
+
+            setInterval(() => {
+              state.countdown -= 1;
+              if (state.countdown <= 0) {
+                state.countdown = 60;
+                syncFromSheet(false);
+              }
+              const cdEl = document.getElementById('auto-refresh-countdown');
+              if (cdEl) cdEl.textContent = state.countdown;
+            }, 1000);
+          } catch (err) {
+            console.error('Portal init error:', err);
+          }
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+          initApp();
+        }
+      })();
+    </script>
+  </body>
+</html>
