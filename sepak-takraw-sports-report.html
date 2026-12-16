@@ -519,7 +519,7 @@
               <input id="match-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">คู่ที่ (ลำดับ 1–40)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">คู่ที่ (ลำดับ 1–120)</label>
               <select id="match-number" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
             </div>
           </div>
@@ -1086,7 +1086,16 @@
         const isTakrawMetaTeam = (t) => isTakrawLeaguesMeta(t) || isTakrawTeamsMeta(t) || isTakrawMatchesMeta(t);
         const isOtherSportRow = (row) => Boolean(row && row.sportId !== SPORT_ID);
 
-        // คำนวณผลเซตและแต้มสะสมระบบชนะ 2 ใน 3 เซต
+        // แปลงหมายเลขคู่แข่งขันให้เป็นตัวเลขจำนวนเต็มบวกเสมอ (รองรับทั้งตัวเลขและข้อความเช่น "คู่ที่ 5")
+        const parseMatchNo = (val) => {
+          if (typeof val === 'number' && Number.isFinite(val) && val > 0) return Math.floor(val);
+          const m = String(val == null ? '' : val).match(/\d+/);
+          if (!m) return 0;
+          const num = parseInt(m[0], 10);
+          return Number.isFinite(num) && num > 0 ? num : 0;
+        };
+
+        // คำนวณผลเซตและคะแนนสะสมเซปักตะกร้อ (ชนะ 2 ใน 3 เซต • เซตละ 15 แต้ม)
         const evaluateTakrawSets = (setsArr, homeAtt, awayAtt, fallbackHomeSets, fallbackAwaySets) => {
           const hAtt = homeAtt === 'forfeit' ? 'forfeit' : 'played';
           const aAtt = awayAtt === 'forfeit' ? 'forfeit' : 'played';
@@ -1140,7 +1149,7 @@
           } else if (awaySets > homeSets) {
             homePts = 0; awayPts = 2; label = 'ทีม B นำ ' + awaySets + '-' + homeSets + ' เซต';
           } else if (homeSets === 1 && awaySets === 1) {
-            label = 'เสมอ 1-1 เซต (ต้องตัดสินเซตที่ 3)';
+            label = 'เสมอ 1-1 เซต (ต้องตัดสินเซตที่ 3 • 15 แต้ม)';
           }
 
           return { sets: validSets, homeSets, awaySets, homePointsTotal, awayPointsTotal, homePts, awayPts, label };
@@ -1310,7 +1319,7 @@
                   const resolvedAwayAtt = m.awayAttendance || (meta && meta.aa) || (localMatch && localMatch.awayAttendance) || 'played';
                   const evalRes = evaluateTakrawSets(resolvedSets, resolvedHomeAtt, resolvedAwayAtt, m.homeScore, m.awayScore);
                   return Object.assign({}, m, {
-                    matchNo: Number(m.matchNo) || Number(m.matchNumber) || Number(meta && meta.n) || Number(localMatch && localMatch.matchNo) || '',
+                    matchNo: parseMatchNo(m.matchNo) || parseMatchNo(m.matchNumber) || parseMatchNo(meta && meta.n) || parseMatchNo(localMatch && localMatch.matchNo) || '',
                     division: normalizeDivision(m.division),
                     group: (meta && meta.g && normalizeGroup(meta.g)) || normalizeGroup(m.group) || 'A',
                     sets: evalRes.sets,
@@ -1484,10 +1493,10 @@
               return true;
             })
             .sort((a, b) => {
-              if (state.selectedDate === 'all' && a.date !== b.date) return String(a.date || '').localeCompare(String(b.date || ''));
-              const noA = Number(a.matchNo) || 999;
-              const noB = Number(b.matchNo) || 999;
+              const noA = parseMatchNo(a.matchNo) || 999999;
+              const noB = parseMatchNo(b.matchNo) || 999999;
               if (noA !== noB) return noA - noB;
+              if (a.date !== b.date) return String(a.date || '').localeCompare(String(b.date || ''));
               return String(a.time || '').localeCompare(String(b.time || ''));
             });
 
@@ -1732,9 +1741,9 @@
 
         // ==================== แผนผังสายการแข่งขัน (Bracket & Auto-Seed) ====================
         function getNextFreeMatchNo() {
-          const usedNos = new Set(state.data.matches.map((m) => Number(m.matchNo)).filter(Boolean));
-          for (let i = 1; i <= 40; i++) if (!usedNos.has(i)) return i;
-          return 1;
+          const usedNos = new Set(state.data.matches.map((m) => parseMatchNo(m.matchNo)).filter(Boolean));
+          for (let i = 1; i <= 200; i++) if (!usedNos.has(i)) return i;
+          return usedNos.size + 1;
         }
 
         async function autoSeedDivisionBracket(divId) {
@@ -1993,9 +2002,10 @@
         function populateMatchNoDropdown(selectedNo) {
           const sel = document.getElementById('match-number');
           if (!sel) return;
-          const targetNo = Number(selectedNo) || getNextFreeMatchNo();
+          const targetNo = parseMatchNo(selectedNo) || getNextFreeMatchNo();
+          const maxNo = Math.max(120, targetNo);
           let html = '';
-          for (let i = 1; i <= 40; i++) html += '<option value="' + i + '"' + (i === targetNo ? ' selected' : '') + '>คู่ที่ ' + i + '</option>';
+          for (let i = 1; i <= maxNo; i++) html += '<option value="' + i + '"' + (i === targetNo ? ' selected' : '') + '>คู่ที่ ' + i + '</option>';
           sel.innerHTML = html;
         }
 
