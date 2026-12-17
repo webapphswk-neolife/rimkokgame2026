@@ -696,17 +696,26 @@
           <h3 class="text-lg font-bold text-slate-900">🔐 เข้าสู่ระบบ Admin</h3>
           <button id="btn-close-login" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
         </div>
-        <form id="login-form" class="space-y-3" novalidate>
+        <form id="login-form" class="space-y-3" autocomplete="off" novalidate>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้</label>
-            <input id="login-username" type="text" required placeholder="กรอกชื่อผู้ใช้ (ค่าเริ่มต้น: admin)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้</label>
+            <div class="relative">
+              <input id="login-username" name="rk_adm_u" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" required placeholder="กรอกชื่อผู้ใช้ (ซ่อนข้อความเพื่อความปลอดภัย)" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm transition" />
+              <button id="btn-toggle-login-user" type="button" title="แสดง/ซ่อนชื่อผู้ใช้ที่พิมพ์" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-sm cursor-pointer">👁️</button>
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
-            <input id="login-password" type="password" required placeholder="กรอกรหัสผ่าน (ค่าเริ่มต้น: 1234)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+            <div class="relative">
+              <input id="login-password" name="rk_adm_p" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required placeholder="กรอกรหัสผ่าน" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm transition" />
+              <button id="btn-toggle-login-pass" type="button" title="แสดง/ซ่อนรหัสผ่านที่พิมพ์" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-sm cursor-pointer">👁️</button>
+            </div>
           </div>
-          <p id="login-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm cursor-pointer">เข้าสู่ระบบ</button>
+          <p id="login-error-msg" class="hidden text-xs font-semibold rounded-xl px-3 py-2 border"></p>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-check-login" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0">🔍 ตรวจสอบ</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition cursor-pointer">เข้าสู่ระบบ</button>
+          </div>
         </form>
       </div>
     </div>
@@ -817,7 +826,7 @@
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-lg font-bold text-slate-900">🔑 ตั้งค่าบัญชี Admin</h3>
-            <p class="text-xs text-slate-500">เปลี่ยนชื่อผู้ใช้และ/หรือรหัสผ่านสำหรับเข้าสู่ระบบ (ซิงค์กับ Google Sheets)</p>
+            <p class="text-xs text-slate-500">เข้ารหัส SHA-256 + Salt (ไม่แสดงชื่อผู้ใช้และรหัสผ่านใน Google Sheets)</p>
           </div>
           <button id="btn-close-password" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
         </div>
@@ -980,8 +989,10 @@
 
         const state = {
           isAdmin: false,
-          adminUsername: 'admin',
-          adminPassword: '1234',
+          adminUsername: '',
+          sessionPassword: '',
+          authHash: '',
+          authSalt: '',
           authUpdatedAt: 0,
           sheetUrl: DEFAULT_SHEET_URL,
           mainView: 'daily',
@@ -1013,6 +1024,74 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+
+        // ==================== เข้ารหัส SHA-256 (ไม่เก็บชื่อผู้ใช้/รหัสผ่านเป็นข้อความธรรมดาใน Google Sheets) ====================
+        const sha256Hex = (message) => {
+          const utf8Bytes = typeof TextEncoder !== 'undefined'
+            ? new TextEncoder().encode(String(message || ''))
+            : Uint8Array.from(unescape(encodeURIComponent(String(message || ''))).split('').map((c) => c.charCodeAt(0)));
+          const K = [
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+          ];
+          const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+          const bitLen = utf8Bytes.length * 8;
+          const paddedLen = Math.ceil((utf8Bytes.length + 9) / 64) * 64;
+          const buf = new Uint8Array(paddedLen);
+          buf.set(utf8Bytes);
+          buf[utf8Bytes.length] = 0x80;
+          const view = new DataView(buf.buffer);
+          view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+          view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+          const W = new Uint32Array(64);
+          const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+          for (let offset = 0; offset < paddedLen; offset += 64) {
+            for (let i = 0; i < 16; i++) W[i] = view.getUint32(offset + i * 4, false);
+            for (let i = 16; i < 64; i++) {
+              const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+              const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+              W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+            }
+            let [a, b, c, d, e, f, g, h] = H;
+            for (let i = 0; i < 64; i++) {
+              const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+              const ch = (e & f) ^ (~e & g);
+              const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+              const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+              const maj = (a & b) ^ (a & c) ^ (b & c);
+              const t2 = (S0 + maj) >>> 0;
+              h = g; g = f; f = e; e = (d + t1) >>> 0;
+              d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+            }
+            H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+            H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+          }
+          return H.map((x) => x.toString(16).padStart(8, '0')).join('');
+        };
+
+        const DEFAULT_AUTH_SALT = 'rk26_takraw_v2';
+        const generateAuthSalt = () => 'rk26_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        const hashAdminCredentials = (username, password, salt) =>
+          sha256Hex(String(salt || DEFAULT_AUTH_SALT) + '|' + String(username || '').trim() + '|' + String(password || '').trim());
+
+        const ensureDefaultAuthHash = () => {
+          if (!state.authHash) {
+            state.authSalt = state.authSalt || DEFAULT_AUTH_SALT;
+            state.authHash = hashAdminCredentials('admin', '1234', state.authSalt);
+          }
+        };
+
+        const verifyAdminLogin = (username, password) => {
+          ensureDefaultAuthHash();
+          return hashAdminCredentials(username, password, state.authSalt) === state.authHash;
+        };
 
         const showToast = (msg, type = 'info') => {
           const container = document.getElementById('toast-container');
@@ -1212,30 +1291,36 @@
 
         // ==================== LocalStorage & Google Sheets Sync ====================
         const saveLocal = () => {
+          ensureDefaultAuthHash();
           const authPayload = JSON.stringify({
-            adminUsername: state.adminUsername,
-            adminPassword: state.adminPassword,
+            authHash: state.authHash,
+            authSalt: state.authSalt,
             authUpdatedAt: state.authUpdatedAt || 0,
           });
           try { localStorage.setItem(AUTH_STORAGE_KEY, authPayload); } catch (err) { console.warn('saveAuthLocal warning:', err); }
           try { sessionStorage.setItem(AUTH_STORAGE_KEY, authPayload); } catch (_) {}
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ isAdmin: state.isAdmin, adminUsername: state.adminUsername, adminPassword: state.adminPassword, authUpdatedAt: state.authUpdatedAt || 0, sheetUrl: state.sheetUrl, lastSyncTime: state.lastSyncTime, data: state.data }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ isAdmin: false, sheetUrl: state.sheetUrl, lastSyncTime: state.lastSyncTime, data: state.data }));
           } catch (err) {
             console.warn('saveLocal warning:', err);
           }
         };
 
         const loadLocal = () => {
-          let loadedFromAuthKey = false;
           try {
             const rawAuth = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
             if (rawAuth) {
               const parsedAuth = JSON.parse(rawAuth);
-              if (parsedAuth.adminUsername) state.adminUsername = String(parsedAuth.adminUsername);
-              if (parsedAuth.adminPassword) state.adminPassword = String(parsedAuth.adminPassword);
-              if (parsedAuth.authUpdatedAt) state.authUpdatedAt = Number(parsedAuth.authUpdatedAt) || 0;
-              loadedFromAuthKey = true;
+              if (parsedAuth.authHash && parsedAuth.authSalt) {
+                state.authHash = String(parsedAuth.authHash);
+                state.authSalt = String(parsedAuth.authSalt);
+                state.authUpdatedAt = Number(parsedAuth.authUpdatedAt) || 0;
+              } else if (parsedAuth.adminUsername && parsedAuth.adminPassword) {
+                // แปลงข้อมูลเดิมในเครื่องเป็นแบบแฮชอัตโนมัติ
+                state.authSalt = DEFAULT_AUTH_SALT;
+                state.authHash = hashAdminCredentials(parsedAuth.adminUsername, parsedAuth.adminPassword, state.authSalt);
+                state.authUpdatedAt = Number(parsedAuth.authUpdatedAt) || 0;
+              }
             }
           } catch (err) {
             console.warn('loadAuthLocal warning:', err);
@@ -1244,10 +1329,10 @@
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return;
             const parsed = JSON.parse(raw);
-            if (!loadedFromAuthKey) {
-              if (parsed.adminUsername) state.adminUsername = String(parsed.adminUsername);
-              if (parsed.adminPassword) state.adminPassword = String(parsed.adminPassword);
-              if (parsed.authUpdatedAt) state.authUpdatedAt = Number(parsed.authUpdatedAt) || 0;
+            if (!state.authHash && parsed.adminUsername && parsed.adminPassword) {
+              state.authSalt = DEFAULT_AUTH_SALT;
+              state.authHash = hashAdminCredentials(parsed.adminUsername, parsed.adminPassword, state.authSalt);
+              state.authUpdatedAt = Number(parsed.authUpdatedAt) || 0;
             }
             if (parsed.sheetUrl) state.sheetUrl = parsed.sheetUrl;
             if (parsed.lastSyncTime) state.lastSyncTime = parsed.lastSyncTime;
@@ -1263,6 +1348,7 @@
           } catch (err) {
             console.warn('loadLocal warning:', err);
           }
+          ensureDefaultAuthHash();
         };
 
         const updateSyncBadge = (statusType, customText) => {
@@ -1380,9 +1466,16 @@
                   const remoteTs = Number(parsedAuth.ts) || 0;
                   const localTs = Number(state.authUpdatedAt) || 0;
                   if (localTs === 0 || remoteTs >= localTs) {
-                    if (parsedAuth.u && String(parsedAuth.u).trim()) state.adminUsername = String(parsedAuth.u).trim();
-                    if (parsedAuth.p && String(parsedAuth.p).trim()) state.adminPassword = String(parsedAuth.p).trim();
-                    if (remoteTs > localTs) state.authUpdatedAt = remoteTs;
+                    if (parsedAuth.h && parsedAuth.s) {
+                      state.authHash = String(parsedAuth.h).trim();
+                      state.authSalt = String(parsedAuth.s).trim();
+                      if (remoteTs > localTs) state.authUpdatedAt = remoteTs;
+                    } else if (parsedAuth.u && parsedAuth.p) {
+                      // รองรับข้อมูลรูปแบบเก่าในชีต แล้วแปลงเป็นแฮชในเครื่องทันที
+                      state.authSalt = DEFAULT_AUTH_SALT;
+                      state.authHash = hashAdminCredentials(parsedAuth.u, parsedAuth.p, state.authSalt);
+                      if (remoteTs > localTs) state.authUpdatedAt = remoteTs;
+                    }
                   }
                 }
               }
@@ -1476,8 +1569,10 @@
             if (Object.keys(entry).length > 0) matchesMetaMap[m.id] = entry;
           });
           const matchesMetaRow = { id: MATCHES_META_ID, name: MATCHES_META_PREFIX + JSON.stringify(matchesMetaMap), shortName: JSON.stringify(matchesMetaMap), division: '__META__', group: '__META__', color: '#000000', sportId: SPORT_ID };
-          const authMetaPayload = JSON.stringify({ u: state.adminUsername || 'admin', p: state.adminPassword || '1234', ts: state.authUpdatedAt || Date.now() });
-          const authMetaRow = { id: AUTH_META_ID, name: AUTH_META_PREFIX + authMetaPayload, shortName: authMetaPayload, division: '__META__', group: '__META__', color: '#000000', sportId: SPORT_ID };
+          ensureDefaultAuthHash();
+          // บันทึกเฉพาะค่าแฮช SHA-256 + Salt ขึ้น Google Sheets (ไม่เก็บชื่อผู้ใช้และรหัสผ่านจริง)
+          const authMetaPayload = JSON.stringify({ h: state.authHash, s: state.authSalt, ts: state.authUpdatedAt || Date.now() });
+          const authMetaRow = { id: AUTH_META_ID, name: AUTH_META_PREFIX + authMetaPayload, shortName: '', division: '__META__', group: '__META__', color: '#000000', sportId: SPORT_ID };
 
           const mergedMatches = [
             ...(state.data.otherSheetData.matches || []),
@@ -2383,7 +2478,7 @@
         // ==================== อัปเดต UI & เชื่อม Event ====================
         function applyAuthUI() {
           const badgeEl = document.getElementById('admin-username-badge');
-          if (badgeEl) badgeEl.textContent = state.adminUsername || 'Admin';
+          if (badgeEl) badgeEl.textContent = 'Admin';
           const toggle = (id, show) => {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('hidden', !show);
@@ -2493,6 +2588,27 @@
           clearBtn.addEventListener('click', () => { state.searchQuery = ''; searchInput.value = ''; clearBtn.classList.add('hidden'); renderAll(); });
           document.getElementById('btn-empty-clear').addEventListener('click', () => { state.userPickedDate = true; state.selectedDate = 'all'; state.selectedDivision = 'all'; state.selectedGroup = 'all'; state.selectedStatus = 'all'; state.searchQuery = ''; searchInput.value = ''; clearBtn.classList.add('hidden'); renderAll(); });
 
+          document.getElementById('standings-division-filter').addEventListener('change', (e) => { state.standingsDivision = e.target.value; renderStandingsView(); });
+          document.getElementById('standings-league-filter').addEventListener('change', (e) => { state.standingsLeague = e.target.value; renderStandingsView(); });
+          document.getElementById('standings-include-live').addEventListener('change', (e) => { state.standingsIncludeLive = e.target.checked; renderStandingsView(); });
+          document.getElementById('standings-show-all-teams').addEventListener('change', (e) => { state.standingsShowAllTeams = e.target.checked; renderStandingsView(); });
+          document.getElementById('bracket-division-filter').addEventListener('change', (e) => { state.bracketDivision = e.target.value; renderBracketView(); });
+
+          document.getElementById('btn-copy-standings-line').addEventListener('click', () => {
+            const area = document.getElementById('report-text-area');
+            area.value = buildStandingsLineReport();
+            document.getElementById('report-modal').classList.remove('hidden');
+            area.select(); document.execCommand('copy');
+            showToast('คัดลอกตารางคะแนนส่ง LINE แล้ว', 'success');
+          });
+
+          document.getElementById('btn-export-standings-csv').addEventListener('click', () => {
+            const rows = [['รุ่น', 'สาย', 'อันดับ', 'ทีม', 'แข่ง', 'ชนะ', 'แพ้', 'เซตได้', 'เซตเสีย', 'แต้มได้', 'แต้มเสีย', 'คะแนน']];
+            getStandingsDivisionsToRender().forEach((divId) => ['A', 'B', 'C', 'D'].forEach((grp) => getGroupStandings(grp, divId).forEach((r, idx) => rows.push([divId, 'สาย ' + grp, idx + 1, r.team, r.played, r.won, r.lost, r.setsWon, r.setsLost, r.pf, r.pa, r.points]))));
+            downloadCsv('sepaktakraw-standings.csv', rows);
+            showToast('ส่งออก CSV ตารางคะแนนเรียบร้อยแล้ว', 'success');
+          });
+
           document.getElementById('btn-sync-now').addEventListener('click', () => syncFromSheet(true));
           document.getElementById('btn-open-report').addEventListener('click', () => { document.getElementById('report-text-area').value = buildDailyLineReport(); document.getElementById('report-modal').classList.remove('hidden'); });
           document.getElementById('btn-close-report').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
@@ -2502,15 +2618,9 @@
           document.getElementById('btn-open-handwrite-pdf').addEventListener('click', () => openPdfModal('handwrite'));
           document.getElementById('btn-export-standings-pdf').addEventListener('click', () => openPdfModal('standings'));
           document.getElementById('btn-close-pdf').addEventListener('click', () => document.getElementById('pdf-modal').classList.add('hidden'));
-          document.getElementById('btn-download-pdf').addEventListener('click', () => {
-            if (typeof downloadCurrentPdfFile === 'function') downloadCurrentPdfFile();
-          });
-          document.getElementById('btn-print-pdf').addEventListener('click', () => {
-            if (typeof printCurrentPdfDocument === 'function') printCurrentPdfDocument();
-          });
-          document.getElementById('btn-download-print-html').addEventListener('click', () => {
-            if (typeof downloadStandalonePrintHtml === 'function') downloadStandalonePrintHtml();
-          });
+          document.getElementById('btn-download-pdf').addEventListener('click', downloadCurrentPdfFile);
+          document.getElementById('btn-print-pdf').addEventListener('click', printCurrentPdfDocument);
+          document.getElementById('btn-download-print-html').addEventListener('click', downloadStandalonePrintHtml);
 
           document.getElementById('btn-direct-csv').addEventListener('click', () => {
             const rows = [['คู่ที่', 'วันที่', 'เวลา', 'รุ่น', 'สาย/รอบ', 'ทีม A', 'เซต A', 'เซต B', 'ทีม B', 'คะแนนรายเซต', 'สถานะ', 'หมายเหตุ']];
@@ -2522,58 +2632,112 @@
             showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
           });
 
-          document.getElementById('standings-division-filter').addEventListener('change', (e) => { state.standingsDivision = e.target.value; renderStandingsView(); });
-          document.getElementById('standings-league-filter').addEventListener('change', (e) => { state.standingsLeague = e.target.value; renderStandingsView(); });
-          document.getElementById('standings-include-live').addEventListener('change', (e) => { state.standingsIncludeLive = e.target.checked; renderStandingsView(); });
-          document.getElementById('standings-show-all-teams').addEventListener('change', (e) => { state.standingsShowAllTeams = e.target.checked; renderStandingsView(); });
-          document.getElementById('bracket-division-filter').addEventListener('change', (e) => { state.bracketDivision = e.target.value; renderBracketView(); });
+          const setLoginStatus = (type, msg) => {
+            const box = document.getElementById('login-error-msg');
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const baseInputCls = 'w-full pl-3 pr-10 py-2 rounded-xl border text-sm transition ';
+            if (!box) return;
+            if (!type || type === 'hide') {
+              box.classList.add('hidden');
+              box.textContent = '';
+              if (uEl) uEl.className = baseInputCls + 'border-slate-200';
+              if (pEl) pEl.className = baseInputCls + 'border-slate-200';
+              return;
+            }
+            box.textContent = msg || '';
+            box.classList.remove('hidden');
+            if (type === 'success') {
+              box.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + 'border-emerald-400 bg-emerald-50/30';
+              if (pEl) pEl.className = baseInputCls + 'border-emerald-400 bg-emerald-50/30';
+            } else if (type === 'warning') {
+              box.className = 'text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + (!uEl.value.trim() ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200');
+              if (pEl) pEl.className = baseInputCls + (!pEl.value.trim() ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200');
+            } else {
+              box.className = 'text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + 'border-red-400 bg-red-50/30';
+              if (pEl) pEl.className = baseInputCls + 'border-red-400 bg-red-50/30';
+            }
+          };
 
-          document.getElementById('btn-copy-standings-line').addEventListener('click', () => {
-            const area = document.getElementById('report-text-area');
-            area.value = buildStandingsLineReport();
-            document.getElementById('report-modal').classList.remove('hidden');
-            area.select();
-            document.execCommand('copy');
-            showToast('คัดลอกตารางคะแนนส่ง LINE แล้ว', 'success');
+          const resetLoginModalFields = () => {
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const btnU = document.getElementById('btn-toggle-login-user');
+            const btnP = document.getElementById('btn-toggle-login-pass');
+            if (uEl) { uEl.value = ''; uEl.type = 'password'; uEl.setAttribute('readonly', 'readonly'); }
+            if (pEl) { pEl.value = ''; pEl.type = 'password'; pEl.setAttribute('readonly', 'readonly'); }
+            if (btnU) btnU.textContent = '👁️';
+            if (btnP) btnP.textContent = '👁️';
+            setLoginStatus('hide');
+          };
+
+          document.getElementById('btn-toggle-login-user').addEventListener('click', () => {
+            const uEl = document.getElementById('login-username');
+            const btn = document.getElementById('btn-toggle-login-user');
+            const show = uEl.type === 'password';
+            uEl.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
           });
+          document.getElementById('btn-toggle-login-pass').addEventListener('click', () => {
+            const pEl = document.getElementById('login-password');
+            const btn = document.getElementById('btn-toggle-login-pass');
+            const show = pEl.type === 'password';
+            pEl.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+          });
+          document.getElementById('login-username').addEventListener('input', () => setLoginStatus('hide'));
+          document.getElementById('login-password').addEventListener('input', () => setLoginStatus('hide'));
 
-          document.getElementById('btn-export-standings-csv').addEventListener('click', () => {
-            const rows = [['รุ่น', 'สาย', 'อันดับ', 'ทีม', 'แข่ง', 'ชนะ', 'แพ้', 'เซตได้', 'เซตเสีย', 'แต้มได้', 'แต้มเสีย', 'คะแนน']];
-            getStandingsDivisionsToRender().forEach((divId) => GROUP_CODES.forEach((grp) => getGroupStandings(grp, divId).forEach((r, idx) => rows.push([divId, 'สาย ' + grp, idx + 1, r.team, r.played, r.won, r.lost, r.setsWon, r.setsLost, r.pf, r.pa, r.points]))));
-            downloadCsv('sepaktakraw-standings.csv', rows);
-            showToast('ส่งออก CSV ตารางคะแนนเรียบร้อยแล้ว', 'success');
+          document.getElementById('btn-check-login').addEventListener('click', () => {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            if (!u || !p) {
+              setLoginStatus('warning', '⚠️ กรุณากรอกทั้งชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+              return;
+            }
+            if (verifyAdminLogin(u, p)) {
+              setLoginStatus('success', '✅ ชื่อผู้ใช้และรหัสผ่านถูกต้อง พร้อมกดปุ่ม "เข้าสู่ระบบ" ได้เลย');
+            } else {
+              setLoginStatus('error', '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองกดปุ่ม 👁️ เพื่อตรวจสอบข้อความที่พิมพ์)');
+            }
           });
 
           document.getElementById('btn-open-login').addEventListener('click', () => {
-            document.getElementById('login-username').value = state.adminUsername || 'admin';
-            document.getElementById('login-password').value = '';
-            const loginErr = document.getElementById('login-error-msg');
-            if (loginErr) loginErr.classList.add('hidden');
+            resetLoginModalFields();
             document.getElementById('login-modal').classList.remove('hidden');
-            document.getElementById('login-password').focus();
           });
-          document.getElementById('btn-close-login').addEventListener('click', () => document.getElementById('login-modal').classList.add('hidden'));
+          document.getElementById('btn-close-login').addEventListener('click', () => {
+            resetLoginModalFields();
+            document.getElementById('login-modal').classList.add('hidden');
+          });
           document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            const u = document.getElementById('login-username').value.trim();
-            const p = document.getElementById('login-password').value.trim();
-            const loginErr = document.getElementById('login-error-msg');
-            if (u === String(state.adminUsername || '').trim() && p === String(state.adminPassword || '').trim()) {
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const u = uEl.value.trim();
+            const p = pEl.value.trim();
+            if (!u || !p) {
+              setLoginStatus('warning', '⚠️ กรุณากรอกทั้งชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+              return;
+            }
+            if (verifyAdminLogin(u, p)) {
               state.isAdmin = true;
-              if (loginErr) loginErr.classList.add('hidden');
+              state.adminUsername = u;
+              state.sessionPassword = p;
+              resetLoginModalFields();
               saveLocal();
               document.getElementById('login-modal').classList.add('hidden');
               renderAll();
               showToast('เข้าสู่ระบบ Admin สำเร็จ', 'success');
             } else {
-              if (loginErr) {
-                loginErr.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
-                loginErr.classList.remove('hidden');
-              }
+              setLoginStatus('error', '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองกดปุ่ม 👁️ เพื่อตรวจสอบข้อความที่พิมพ์)');
               showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
             }
           });
-          document.getElementById('btn-logout').addEventListener('click', () => { state.isAdmin = false; saveLocal(); renderAll(); showToast('ออกจากระบบ Admin แล้ว', 'info'); });
+          document.getElementById('btn-logout').addEventListener('click', () => { state.isAdmin = false; state.adminUsername = ''; state.sessionPassword = ''; saveLocal(); renderAll(); showToast('ออกจากระบบ Admin แล้ว', 'info'); });
 
           const handleResetDemo = () => {
             if (!state.isAdmin) return;
@@ -2703,13 +2867,13 @@
           });
 
           document.getElementById('btn-open-password').addEventListener('click', () => {
-            document.getElementById('new-admin-username').value = state.adminUsername || 'admin';
+            document.getElementById('new-admin-username').value = state.adminUsername || '';
             document.getElementById('new-admin-password').value = '';
             document.getElementById('new-admin-password').type = 'password';
             const showCb = document.getElementById('toggle-show-new-password');
             if (showCb) showCb.checked = false;
             const curInfo = document.getElementById('current-admin-info');
-            if (curInfo) curInfo.textContent = state.adminUsername || 'admin';
+            if (curInfo) curInfo.textContent = state.adminUsername || 'Admin';
             const errEl = document.getElementById('password-error-msg');
             if (errEl) errEl.classList.add('hidden');
             document.getElementById('password-modal').classList.remove('hidden');
@@ -2731,13 +2895,18 @@
               showToast(msg, 'warning');
             };
             if (!newUser) { showInlineErr('กรุณากรอกชื่อผู้ใช้ (Username)'); return; }
+            const effectivePass = newPass || state.sessionPassword;
+            if (!effectivePass) { showInlineErr('กรุณากรอกรหัสผ่านใหม่ด้วย'); return; }
             if (errEl) errEl.classList.add('hidden');
 
             const saveBtn = document.getElementById('btn-save-password');
-            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ กำลังบันทึกและซิงค์...'; }
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ กำลังเข้ารหัสและซิงค์...'; }
 
+            const newSalt = generateAuthSalt();
             state.adminUsername = newUser;
-            if (newPass) state.adminPassword = newPass;
+            state.sessionPassword = effectivePass;
+            state.authSalt = newSalt;
+            state.authHash = hashAdminCredentials(newUser, effectivePass, newSalt);
             state.authUpdatedAt = Date.now();
             saveLocal();
             applyAuthUI();
@@ -2749,9 +2918,9 @@
             if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'บันทึกการตั้งค่าบัญชี'; }
             document.getElementById('password-modal').classList.add('hidden');
             if (res && res.ok) {
-              showToast(newPass ? 'บันทึกชื่อผู้ใช้ "' + newUser + '" และรหัสผ่านใหม่ขึ้น Google Sheets แล้ว' : 'เปลี่ยนชื่อผู้ใช้เป็น "' + newUser + '" และซิงค์ Sheets แล้ว', 'success');
+              showToast('เข้ารหัสและบันทึกบัญชี Admin ขึ้น Google Sheets แล้ว (ไม่แสดงชื่อผู้ใช้/รหัสผ่านในชีต)', 'success');
             } else {
-              showToast(newPass ? 'บันทึกชื่อผู้ใช้ "' + newUser + '" และรหัสผ่านใหม่ในเครื่องแล้ว' : 'เปลี่ยนชื่อผู้ใช้เป็น "' + newUser + '" ในเครื่องแล้ว', 'success');
+              showToast('เข้ารหัสและบันทึกบัญชี Admin ในเครื่องแล้ว', 'success');
             }
           });
         }
