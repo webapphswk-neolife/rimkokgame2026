@@ -175,6 +175,11 @@
             <span>ซิงค์ข้อมูล</span>
           </button>
 
+          <button id="btn-open-bracket-top" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-200 text-xs font-semibold transition cursor-pointer">
+            <span>🏆</span>
+            <span>สาย FAIRWAY &amp; เหรียญรางวัล</span>
+          </button>
+
           <button id="btn-open-report" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 border border-blue-200 text-xs font-semibold transition cursor-pointer">
             <span>📋</span>
             <span>สรุปส่ง LINE</span>
@@ -479,8 +484,8 @@
     </footer>
 
     <!-- Toast Container & Print Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
     </div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm"></div>
     <div id="print-only-container"></div>
 
     <!-- Modal ยืนยันการทำรายการ -->
@@ -760,16 +765,26 @@
           <h3 class="text-lg font-bold text-slate-900">🔐 เข้าสู่ระบบ Admin</h3>
           <button id="btn-close-login" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
         </div>
-        <form id="login-form" class="space-y-3">
+        <form id="login-form" class="space-y-3" autocomplete="off" novalidate>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้</label>
-            <input id="login-username" type="text" required placeholder="ค่าเริ่มต้น: admin" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้</label>
+            <div class="relative">
+              <input id="login-username" name="rk_wb_u" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" required placeholder="กรอกชื่อผู้ใช้ (ซ่อนข้อความเพื่อความปลอดภัย)" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm transition" />
+              <button id="btn-toggle-login-user" type="button" title="แสดง/ซ่อนชื่อผู้ใช้ที่พิมพ์" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-sm cursor-pointer">👁️</button>
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
-            <input id="login-password" type="password" required placeholder="ค่าเริ่มต้น: 1234" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+            <div class="relative">
+              <input id="login-password" name="rk_wb_p" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required placeholder="กรอกรหัสผ่าน" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm transition" />
+              <button id="btn-toggle-login-pass" type="button" title="แสดง/ซ่อนรหัสผ่านที่พิมพ์" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-sm cursor-pointer">👁️</button>
+            </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-lime-700 hover:bg-lime-800 text-white font-bold text-sm cursor-pointer">เข้าสู่ระบบ</button>
+          <p id="login-error-msg" class="hidden text-xs font-semibold rounded-xl px-3 py-2 border"></p>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-check-login" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0">🔍 ตรวจสอบ</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-lime-700 hover:bg-lime-800 text-white font-bold text-sm transition cursor-pointer">เข้าสู่ระบบ</button>
+          </div>
         </form>
       </div>
     </div>
@@ -869,20 +884,28 @@
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-lg font-bold text-slate-900">🔑 ตั้งค่าบัญชี Admin</h3>
-            <p class="text-xs text-slate-500">เปลี่ยนชื่อผู้ใช้และ/หรือรหัสผ่านสำหรับเข้าสู่ระบบ</p>
+            <p class="text-xs text-slate-500">เข้ารหัส SHA-256 + Salt (ไม่แสดงชื่อผู้ใช้และรหัสผ่านใน Google Sheets)</p>
           </div>
           <button id="btn-close-password" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
         </div>
-        <form id="password-form" class="space-y-3">
+        <form id="password-form" class="space-y-3" autocomplete="off" novalidate>
+          <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            บัญชีปัจจุบัน: <strong id="current-admin-info" class="text-slate-900">Admin</strong>
+          </div>
           <div>
             <label for="new-admin-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
-            <input id="new-admin-username" type="text" required minlength="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input id="new-admin-username" type="text" autocomplete="off" required placeholder="กรอกชื่อผู้ใช้ใหม่" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
             <label for="new-admin-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ <span class="font-normal text-slate-400">(เว้นว่างหากไม่เปลี่ยน)</span></label>
-            <input id="new-admin-password" type="password" minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input id="new-admin-password" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <label class="inline-flex items-center gap-1.5 mt-1.5 text-xs text-slate-500 cursor-pointer select-none">
+              <input id="toggle-show-new-password" type="checkbox" class="rounded text-lime-700" />
+              <span>แสดงรหัสผ่านที่พิมพ์</span>
+            </label>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">บันทึกการตั้งค่าบัญชี</button>
+          <p id="password-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+          <button id="btn-save-password" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">บันทึกการตั้งค่าบัญชี</button>
         </form>
       </div>
     </div>
@@ -922,6 +945,7 @@
         // ==================== ค่าคงที่เฉพาะกีฬาวู้ดบอล ====================
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzIvBlb7426KdNKRT9P7wkD7s8WrBGu3Ecg_KhiE7tfktDEjSVDJm0jw1nhtjbbC-w/exec';
         const STORAGE_KEY = 'rimkok2026_woodball_report_v1';
+        const AUTH_STORAGE_KEY = 'rimkok2026_woodball_auth_v1';
         const SPORT_ID = 'woodball';
         const TBD_TEAM = 'รอผลการแข่งขัน';
         const LEAGUES_META_ID = '__wb_leagues_meta__';
@@ -932,6 +956,8 @@
         const MATCHES_META_PREFIX = '__WB_MATCHES_META__:';
         const STROKE_META_ID = '__wb_stroke_meta__';
         const STROKE_META_PREFIX = '__WB_STROKE_META__:';
+        const AUTH_META_ID = '__wb_auth_meta__';
+        const AUTH_META_PREFIX = '__WB_AUTH_META__:';
 
         const DIVISIONS = ['รุ่นไม่จำกัดอายุ ชาย', 'รุ่นไม่จำกัดอายุ หญิง'];
         const TEAM_COLORS = [
@@ -1024,8 +1050,11 @@
 
         const state = {
           isAdmin: false,
-          adminUsername: 'admin',
-          adminPassword: '1234',
+          adminUsername: '',
+          sessionPassword: '',
+          authHash: '',
+          authSalt: '',
+          authUpdatedAt: 0,
           sheetUrl: DEFAULT_SHEET_URL,
           mainView: 'stroke',
           strokeDivision: 'รุ่นไม่จำกัดอายุ ชาย',
@@ -1057,6 +1086,78 @@
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
 
+        // ==================== เข้ารหัส SHA-256 สำหรับบัญชี Admin ====================
+        const sha256Hex = (message) => {
+          const utf8Bytes = typeof TextEncoder !== 'undefined'
+            ? new TextEncoder().encode(String(message || ''))
+            : Uint8Array.from(unescape(encodeURIComponent(String(message || ''))).split('').map((c) => c.charCodeAt(0)));
+          const K = [
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+          ];
+          const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+          const bitLen = utf8Bytes.length * 8;
+          const paddedLen = Math.ceil((utf8Bytes.length + 9) / 64) * 64;
+          const buf = new Uint8Array(paddedLen);
+          buf.set(utf8Bytes);
+          buf[utf8Bytes.length] = 0x80;
+          const view = new DataView(buf.buffer);
+          view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+          view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+          const W = new Uint32Array(64);
+          const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+          for (let offset = 0; offset < paddedLen; offset += 64) {
+            for (let i = 0; i < 16; i++) W[i] = view.getUint32(offset + i * 4, false);
+            for (let i = 16; i < 64; i++) {
+              const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+              const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+              W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+            }
+            let [a, b, c, d, e, f, g, h] = H;
+            for (let i = 0; i < 64; i++) {
+              const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+              const ch = (e & f) ^ (~e & g);
+              const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+              const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+              const maj = (a & b) ^ (a & c) ^ (b & c);
+              const t2 = (S0 + maj) >>> 0;
+              h = g; g = f; f = e; e = (d + t1) >>> 0;
+              d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+            }
+            H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+            H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+          }
+          return H.map((x) => x.toString(16).padStart(8, '0')).join('');
+        };
+
+        const DEFAULT_AUTH_SALT = 'rk26_wb_v2';
+        const generateAuthSalt = () => 'rk26_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        const hashAdminCredentials = (username, password, salt) =>
+          sha256Hex(String(salt || DEFAULT_AUTH_SALT) + '|' + String(username || '').trim() + '|' + String(password || '').trim());
+
+        const ensureDefaultAuthHash = () => {
+          try {
+            if (!state.authHash) {
+              state.authSalt = state.authSalt || DEFAULT_AUTH_SALT;
+              state.authHash = hashAdminCredentials('admin', '1234', state.authSalt);
+            }
+          } catch (err) {
+            console.warn('ensureDefaultAuthHash fallback:', err);
+          }
+        };
+
+        const verifyAdminLogin = (username, password) => {
+          ensureDefaultAuthHash();
+          return hashAdminCredentials(username, password, state.authSalt) === state.authHash;
+        };
+
         const showToast = (msg, type = 'info') => {
           const container = document.getElementById('toast-container');
           if (!container) return;
@@ -1085,7 +1186,8 @@
         const isWbTeamsMeta = (t) => t && typeof t === 'object' && (t.id === TEAMS_META_ID || String(t.name || '').indexOf(TEAMS_META_PREFIX) === 0);
         const isWbMatchesMeta = (t) => t && typeof t === 'object' && (t.id === MATCHES_META_ID || String(t.name || '').indexOf(MATCHES_META_PREFIX) === 0);
         const isWbStrokeMeta = (t) => t && typeof t === 'object' && (t.id === STROKE_META_ID || String(t.name || '').indexOf(STROKE_META_PREFIX) === 0);
-        const isWbMetaTeam = (t) => isWbLeaguesMeta(t) || isWbTeamsMeta(t) || isWbMatchesMeta(t) || isWbStrokeMeta(t);
+        const isWbAuthMeta = (t) => t && typeof t === 'object' && (t.id === AUTH_META_ID || String(t.name || '').indexOf(AUTH_META_PREFIX) === 0);
+        const isWbMetaTeam = (t) => isWbLeaguesMeta(t) || isWbTeamsMeta(t) || isWbMatchesMeta(t) || isWbStrokeMeta(t) || isWbAuthMeta(t);
         const isOtherSportRow = (row) => Boolean(row && row.sportId !== SPORT_ID);
 
         const normalizeGroup = (val) => {
@@ -1131,8 +1233,16 @@
 
         // ==================== LocalStorage & Google Sheets Sync ====================
         const saveLocal = () => {
+          ensureDefaultAuthHash();
+          const authPayload = JSON.stringify({
+            authHash: state.authHash,
+            authSalt: state.authSalt,
+            authUpdatedAt: state.authUpdatedAt || 0,
+          });
+          try { localStorage.setItem(AUTH_STORAGE_KEY, authPayload); } catch (err) { console.warn('saveAuthLocal warning:', err); }
+          try { sessionStorage.setItem(AUTH_STORAGE_KEY, authPayload); } catch (_) {}
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ isAdmin: state.isAdmin, adminUsername: state.adminUsername, adminPassword: state.adminPassword, sheetUrl: state.sheetUrl, lastSyncTime: state.lastSyncTime, data: state.data }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ isAdmin: false, sheetUrl: state.sheetUrl, lastSyncTime: state.lastSyncTime, data: state.data }));
           } catch (err) {
             console.warn('saveLocal warning:', err);
           }
@@ -1140,11 +1250,34 @@
 
         const loadLocal = () => {
           try {
+            const rawAuth = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
+            if (rawAuth) {
+              const parsedAuth = JSON.parse(rawAuth);
+              if (parsedAuth.authHash && parsedAuth.authSalt) {
+                state.authHash = String(parsedAuth.authHash);
+                state.authSalt = String(parsedAuth.authSalt);
+                state.authUpdatedAt = Number(parsedAuth.authUpdatedAt) || 0;
+              } else if (parsedAuth.adminUsername && parsedAuth.adminPassword) {
+                state.authSalt = DEFAULT_AUTH_SALT;
+                state.authHash = hashAdminCredentials(parsedAuth.adminUsername, parsedAuth.adminPassword, state.authSalt);
+                state.authUpdatedAt = Number(parsedAuth.authUpdatedAt) || 0;
+              }
+            }
+          } catch (err) {
+            console.warn('loadAuthLocal warning:', err);
+          }
+          try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
+            if (!raw) {
+              ensureDefaultAuthHash();
+              return;
+            }
             const parsed = JSON.parse(raw);
-            if (parsed.adminUsername) state.adminUsername = parsed.adminUsername;
-            if (parsed.adminPassword) state.adminPassword = parsed.adminPassword;
+            if (!state.authHash && parsed.adminUsername && parsed.adminPassword) {
+              state.authSalt = DEFAULT_AUTH_SALT;
+              state.authHash = hashAdminCredentials(parsed.adminUsername, parsed.adminPassword, state.authSalt);
+              state.authUpdatedAt = Number(parsed.authUpdatedAt) || 0;
+            }
             if (parsed.sheetUrl) state.sheetUrl = parsed.sheetUrl;
             if (parsed.lastSyncTime) state.lastSyncTime = parsed.lastSyncTime;
             if (parsed.data) {
@@ -1160,6 +1293,7 @@
           } catch (err) {
             console.warn('loadLocal warning:', err);
           }
+          ensureDefaultAuthHash();
         };
 
         const updateSyncBadge = (statusType, customText) => {
@@ -1266,6 +1400,25 @@
 
             if (payload && Array.isArray(payload.teams)) {
               const allTeams = payload.teams;
+              const authMetaRow = allTeams.find((t) => isWbAuthMeta(t));
+              if (authMetaRow) {
+                const parsedAuth = parseMetaJson(authMetaRow, AUTH_META_PREFIX);
+                if (parsedAuth && typeof parsedAuth === 'object') {
+                  const remoteTs = Number(parsedAuth.ts) || 0;
+                  const localTs = Number(state.authUpdatedAt) || 0;
+                  if (localTs === 0 || remoteTs >= localTs) {
+                    if (parsedAuth.h && parsedAuth.s) {
+                      state.authHash = String(parsedAuth.h).trim();
+                      state.authSalt = String(parsedAuth.s).trim();
+                      if (remoteTs > localTs) state.authUpdatedAt = remoteTs;
+                    } else if (parsedAuth.u && parsedAuth.p) {
+                      state.authSalt = DEFAULT_AUTH_SALT;
+                      state.authHash = hashAdminCredentials(parsedAuth.u, parsedAuth.p, state.authSalt);
+                      if (remoteTs > localTs) state.authUpdatedAt = remoteTs;
+                    }
+                  }
+                }
+              }
               const strokeMetaRow = allTeams.find((t) => isWbStrokeMeta(t));
               const parsedStrokes = parseMetaJson(strokeMetaRow, STROKE_META_PREFIX);
               if (Array.isArray(parsedStrokes) && parsedStrokes.length > 0) state.data.strokeEntries = parsedStrokes;
@@ -1348,6 +1501,9 @@
             };
           });
           const matchesMetaRow = { id: MATCHES_META_ID, name: MATCHES_META_PREFIX + JSON.stringify(matchesMetaMap), shortName: JSON.stringify(matchesMetaMap), division: '__META__', group: '__META__', color: '#000000', sportId: SPORT_ID };
+          ensureDefaultAuthHash();
+          const authMetaPayload = JSON.stringify({ h: state.authHash, s: state.authSalt, ts: state.authUpdatedAt || Date.now() });
+          const authMetaRow = { id: AUTH_META_ID, name: AUTH_META_PREFIX + authMetaPayload, shortName: '', division: '__META__', group: '__META__', color: '#000000', sportId: SPORT_ID };
 
           const mergedMatches = [
             ...(state.data.otherSheetData.matches || []),
@@ -1360,6 +1516,7 @@
             teamsMetaRow,
             matchesMetaRow,
             strokeMetaRow,
+            authMetaRow,
           ];
 
           const payloadBody = { action: 'save', sportId: SPORT_ID, leagueAction: meta.leagueAction || 'sync', matches: mergedMatches, teams: mergedTeams, data: { matches: mergedMatches, teams: mergedTeams } };
@@ -1731,6 +1888,288 @@
         }
 
         // ==================== Modals: STROKE (พร้อมตัวช่วยกรอกรายเกท Max 10) & FAIRWAY ====================
+        function getNextFreeMatchNo() {
+          const used = new Set((state.data.matches || []).map((m) => Number(m.matchNo) || 0).filter(Boolean));
+          for (let i = 1; i <= 120; i++) {
+            if (!used.has(i)) return i;
+          }
+          return used.size + 1;
+        }
+
+        function populateFwNoDropdown(selectedNo) {
+          const sel = document.getElementById('fw-number');
+          if (!sel) return;
+          const targetNo = Number(selectedNo) || getNextFreeMatchNo();
+          const maxNo = Math.max(60, targetNo);
+          let html = '';
+          for (let i = 1; i <= maxNo; i++) {
+            html += '<option value="' + i + '"' + (i === targetNo ? ' selected' : '') + '>คู่ที่ ' + i + '</option>';
+          }
+          sel.innerHTML = html;
+        }
+
+        function populateFwTimeDropdowns(selectedTime) {
+          const hourSel = document.getElementById('fw-time-hour');
+          const minSel = document.getElementById('fw-time-minute');
+          const hid = document.getElementById('fw-time');
+          if (!hourSel || !minSel) return;
+          const match = String(selectedTime || '09:00').trim().match(/^(\d{1,2})[:.](\d{2})$/);
+          const selH = match ? String(Math.min(22, Math.max(6, Number(match[1]) || 0))).padStart(2, '0') : '09';
+          const selM = match ? String(Math.min(55, Math.max(0, Number(match[2]) || 0))).padStart(2, '0') : '00';
+          let hHtml = '';
+          for (let h = 6; h <= 22; h++) {
+            const s = String(h).padStart(2, '0');
+            hHtml += '<option value="' + s + '"' + (s === selH ? ' selected' : '') + '>' + s + '</option>';
+          }
+          let mHtml = '';
+          for (let mi = 0; mi < 60; mi += 5) {
+            const s = String(mi).padStart(2, '0');
+            mHtml += '<option value="' + s + '"' + (s === selM ? ' selected' : '') + '>' + s + '</option>';
+          }
+          hourSel.innerHTML = hHtml;
+          minSel.innerHTML = mHtml;
+          if (hid) hid.value = selH + ':' + selM;
+        }
+
+        function updateFwTypeLabels() {
+          const evTypeEl = document.getElementById('fw-event-type');
+          const homeLbl = document.getElementById('fw-home-score-label');
+          const awayLbl = document.getElementById('fw-away-score-label');
+          const extraBox = document.getElementById('fw-extra-gate-box');
+          const ruleHint = document.getElementById('fw-rule-hint');
+          const isTeam = evTypeEl && evTypeEl.value === 'ทีม';
+
+          if (homeLbl) homeLbl.textContent = isTeam ? 'จำนวนคู่ที่ชนะ (2 ใน 3)' : 'จำนวนเกทที่ชนะ';
+          if (awayLbl) awayLbl.textContent = isTeam ? 'จำนวนคู่ที่ชนะ (2 ใน 3)' : 'จำนวนเกทที่ชนะ';
+          if (extraBox) extraBox.classList.toggle('hidden', isTeam);
+          if (ruleHint) {
+            ruleHint.textContent = isTeam ? 'ระบบทีมแพ้คัดออก ชนะ 2 ใน 3 คู่' : 'ถึง 7 เกทก่อนเป็นผู้ชนะ';
+          }
+        }
+
+        function updateTeamPreviewBadge() {
+          const preview = document.getElementById('team-badge-preview');
+          const shortInput = document.getElementById('team-shortname-input');
+          const nameInput = document.getElementById('team-name-input');
+          const colorInput = document.getElementById('team-color-input');
+          if (!preview || !colorInput) return;
+          const shortTxt = (shortInput && shortInput.value.trim()) || ((nameInput && nameInput.value.trim().slice(0, 4)) || 'ทีม');
+          preview.textContent = shortTxt;
+          preview.style.backgroundColor = colorInput.value || TEAM_COLORS[0];
+        }
+
+        function resetTeamForm() {
+          const editIdEl = document.getElementById('team-edit-id');
+          const nameEl = document.getElementById('team-name-input');
+          const shortEl = document.getElementById('team-shortname-input');
+          const divEl = document.getElementById('team-division-select');
+          const colorEl = document.getElementById('team-color-input');
+          const submitBtn = document.getElementById('team-submit-btn');
+          const cancelBtn = document.getElementById('team-cancel-edit-btn');
+          if (editIdEl) editIdEl.value = '';
+          if (nameEl) nameEl.value = '';
+          if (shortEl) shortEl.value = '';
+          if (divEl) divEl.value = DIVISIONS[0];
+          if (colorEl) colorEl.value = TEAM_COLORS[state.data.teams.length % TEAM_COLORS.length];
+          if (submitBtn) submitBtn.textContent = '+ เพิ่มทีม';
+          if (cancelBtn) cancelBtn.classList.add('hidden');
+          updateTeamPreviewBadge();
+        }
+
+        function renderTeamsModalList() {
+          const swatchBox = document.getElementById('team-color-swatches');
+          if (swatchBox && !swatchBox.innerHTML) {
+            swatchBox.innerHTML = TEAM_COLORS.slice(0, 10)
+              .map((c) => '<button type="button" data-pick-color="' + c + '" class="w-5 h-5 rounded-full border border-white shadow-xs hover:scale-110 transition cursor-pointer" style="background-color:' + c + ';"></button>')
+              .join('');
+            swatchBox.querySelectorAll('button[data-pick-color]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const colorInput = document.getElementById('team-color-input');
+                if (colorInput) colorInput.value = btn.getAttribute('data-pick-color');
+                updateTeamPreviewBadge();
+              });
+            });
+          }
+
+          const container = document.getElementById('teams-list-container');
+          if (!container) return;
+          const visibleTeams = (state.data.teams || []).filter((t) => !isWbMetaTeam(t));
+          if (!visibleTeams.length) {
+            container.innerHTML = '<div class="sm:col-span-2 p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">ยังไม่มีรายชื่อทีม / โรงเรียนวู้ดบอล</div>';
+            return;
+          }
+
+          container.innerHTML = visibleTeams
+            .map((t, idx) => {
+              const color = t.color || TEAM_COLORS[idx % TEAM_COLORS.length];
+              const shortLabel = (t.shortName || '').trim() || String(t.name || '').trim().slice(0, 4) || 'ทีม';
+              return (
+                '<article class="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden flex flex-col justify-between">' +
+                '<div class="h-1.5 w-full" style="background-color:' + escapeHtml(color) + ';"></div>' +
+                '<div class="p-3.5 space-y-2.5">' +
+                '<div class="flex items-start gap-2.5">' +
+                '<div class="w-11 h-11 rounded-xl text-white font-extrabold text-xs flex items-center justify-center text-center leading-tight px-1 shrink-0" style="background-color:' + escapeHtml(color) + ';">' + escapeHtml(shortLabel) + '</div>' +
+                '<div class="min-w-0 flex-1"><p class="font-bold text-slate-900 text-sm leading-snug break-words">' + escapeHtml(t.name) + '</p>' +
+                '<p class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(t.division || DIVISIONS[0]) + '</p></div></div>' +
+                '<div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">' +
+                '<button type="button" data-edit-team="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 cursor-pointer">✏️ แก้ไข</button>' +
+                '<button type="button" data-del-team="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 cursor-pointer">🗑️ ลบ</button>' +
+                '</div></div></article>'
+              );
+            })
+            .join('');
+
+          container.querySelectorAll('button[data-edit-team]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = state.data.teams.find((t) => t.id === btn.getAttribute('data-edit-team'));
+              if (!target) return;
+              document.getElementById('team-edit-id').value = target.id;
+              document.getElementById('team-name-input').value = target.name || '';
+              document.getElementById('team-shortname-input').value = target.shortName || '';
+              document.getElementById('team-division-select').value = target.division || DIVISIONS[0];
+              document.getElementById('team-color-input').value = target.color || TEAM_COLORS[0];
+              document.getElementById('team-submit-btn').textContent = 'บันทึกการแก้ไข';
+              document.getElementById('team-cancel-edit-btn').classList.remove('hidden');
+              updateTeamPreviewBadge();
+            });
+          });
+
+          container.querySelectorAll('button[data-del-team]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-del-team');
+              state.data.teams = state.data.teams.filter((t) => t.id !== id);
+              if (document.getElementById('team-edit-id').value === id) resetTeamForm();
+              saveLocal();
+              renderTeamsModalList();
+              renderAll();
+              await pushToSheet();
+              showToast('ลบรายชื่อทีมเรียบร้อยแล้ว', 'info');
+            });
+          });
+        }
+
+        function renderLeaguesModalList() {
+          const container = document.getElementById('leagues-list-container');
+          if (!container) return;
+          const leagues = Array.from(new Set((state.data.leagues || []).map((s) => String(s || '').trim()).filter(Boolean)));
+          state.data.leagues = leagues;
+          if (!leagues.length) {
+            container.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">ยังไม่มีรายการแข่งขัน</div>';
+            return;
+          }
+          container.innerHTML = leagues
+            .map(
+              (lg, idx) =>
+                '<div class="flex items-center justify-between gap-2 px-3 py-2.5 text-sm">' +
+                '<span class="font-medium text-slate-800 truncate">' + escapeHtml(lg) + '</span>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" data-edit-league="' + idx + '" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 cursor-pointer">✏️ แก้ไข</button>' +
+                '<button type="button" data-del-league="' + idx + '" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 cursor-pointer">🗑️ ลบ</button>' +
+                '</div></div>'
+            )
+            .join('');
+
+          container.querySelectorAll('button[data-edit-league]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-edit-league'));
+              if (Number.isNaN(idx) || !state.data.leagues[idx]) return;
+              document.getElementById('league-edit-index').value = String(idx);
+              document.getElementById('league-name-input').value = state.data.leagues[idx];
+              document.getElementById('league-submit-btn').textContent = 'บันทึก';
+              document.getElementById('league-cancel-edit-btn').classList.remove('hidden');
+            });
+          });
+
+          container.querySelectorAll('button[data-del-league]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const idx = Number(btn.getAttribute('data-del-league'));
+              if (Number.isNaN(idx) || !state.data.leagues[idx]) return;
+              const removed = state.data.leagues[idx];
+              state.data.leagues.splice(idx, 1);
+              document.getElementById('league-edit-index').value = '-1';
+              document.getElementById('league-name-input').value = '';
+              document.getElementById('league-submit-btn').textContent = '+ เพิ่ม';
+              document.getElementById('league-cancel-edit-btn').classList.add('hidden');
+              saveLocal();
+              renderLeaguesModalList();
+              renderDatalists();
+              const res = await pushToSheet({ leagueAction: 'delete' });
+              showToast(res.ok ? 'ลบรายการ "' + removed + '" และซิงค์ Sheets แล้ว' : 'ลบรายการในเครื่องแล้ว', res.ok ? 'info' : 'warning');
+            });
+          });
+        }
+
+        function renderDatalists() {
+          const teamListEl = document.getElementById('team-options');
+          if (teamListEl) {
+            const uniqueTeams = Array.from(
+              new Set(
+                [TBD_TEAM]
+                  .concat(state.data.teams.filter((t) => !isWbMetaTeam(t)).map((t) => String(t.name || '').trim()))
+                  .concat((state.data.strokeEntries || []).map((e) => String(e.team || '').trim()))
+                  .concat((state.data.matches || []).flatMap((m) => [String(m.homeTeam || '').trim(), String(m.awayTeam || '').trim()]))
+                  .filter(Boolean)
+              )
+            );
+            teamListEl.innerHTML = uniqueTeams.map((nm) => '<option value="' + escapeHtml(nm) + '"></option>').join('');
+          }
+
+          const leagues = Array.from(new Set((state.data.leagues || []).map((l) => String(l || '').trim()).filter(Boolean)));
+          const fwLeagueEl = document.getElementById('fw-league');
+          if (fwLeagueEl) {
+            const prevVal = fwLeagueEl.value;
+            const listToUse = leagues.length ? leagues : ['วู้ดบอล ริมกกเกมส์ 2026'];
+            fwLeagueEl.innerHTML = listToUse.map((lg) => '<option value="' + escapeHtml(lg) + '">' + escapeHtml(lg) + '</option>').join('');
+            if (prevVal && listToUse.indexOf(prevVal) !== -1) fwLeagueEl.value = prevVal;
+          }
+        }
+
+        function openFairwayModal(matchId) {
+          try {
+            if (!state.isAdmin) return;
+            renderDatalists();
+            const m = matchId ? state.data.matches.find((item) => item.id === matchId) : null;
+            const targetDate = m ? m.date : state.selectedDate === 'all' ? getTodayStr() : state.selectedDate;
+
+            document.getElementById('fw-id').value = m ? m.id : '';
+            document.getElementById('fw-date').value = targetDate;
+            populateFwNoDropdown(m ? m.matchNo : null);
+            populateFwTimeDropdowns(m ? m.time : '09:00');
+            document.getElementById('fw-division').value = m ? m.division || DIVISIONS[0] : DIVISIONS[0];
+            document.getElementById('fw-event-type').value = m ? m.eventType || 'บุคคล' : 'บุคคล';
+            document.getElementById('fw-group').value = m ? normalizeGroup(m.group) : 'R1';
+
+            const lgSel = document.getElementById('fw-league');
+            const leagues = Array.from(new Set((state.data.leagues || []).map((s) => String(s || '').trim()).filter(Boolean)));
+            const listToUse = leagues.length ? leagues : ['วู้ดบอล ริมกกเกมส์ 2026'];
+            const desiredLg = m ? m.league : listToUse[0];
+            lgSel.innerHTML = listToUse.map((lg) => '<option value="' + escapeHtml(lg) + '">' + escapeHtml(lg) + '</option>').join('');
+            if (desiredLg && listToUse.indexOf(desiredLg) === -1) {
+              const opt = document.createElement('option');
+              opt.value = desiredLg;
+              opt.textContent = desiredLg;
+              lgSel.appendChild(opt);
+            }
+            lgSel.value = desiredLg;
+
+            document.getElementById('fw-status').value = m ? m.status || 'upcoming' : 'upcoming';
+            document.getElementById('fw-home-team').value = m ? m.homeTeam || '' : '';
+            document.getElementById('fw-away-team').value = m ? m.awayTeam || '' : '';
+            document.getElementById('fw-home-score').value = m ? Number(m.homeScore) || 0 : 0;
+            document.getElementById('fw-away-score').value = m ? Number(m.awayScore) || 0 : 0;
+            document.getElementById('fw-home-attendance').value = m && m.homeAttendance === 'forfeit' ? 'forfeit' : 'played';
+            document.getElementById('fw-away-attendance').value = m && m.awayAttendance === 'forfeit' ? 'forfeit' : 'played';
+            document.getElementById('fw-extra-gate13').checked = Boolean(m && m.extraGate13);
+            document.getElementById('fw-notes').value = m ? m.notes || '' : '';
+            document.getElementById('fairway-modal-title').textContent = m ? '✏️ แก้ไขคู่ FAIRWAY' : '⛳ เพิ่มคู่แข่งขัน FAIRWAY (นับจำนวนเกท)';
+
+            updateFwTypeLabels();
+            document.getElementById('fairway-modal').classList.remove('hidden');
+          } catch (err) {
+            console.error('openFairwayModal error:', err);
+          }
+        }
+
         function updateStrokeModalPreview() {
           const r1 = Math.min(120, Math.max(0, Number(document.getElementById('stroke-r1').value) || 0));
           const r2 = Math.min(120, Math.max(0, Number(document.getElementById('stroke-r2').value) || 0));
@@ -1763,162 +2202,25 @@
         }
 
         function openStrokeModal(entryId) {
-          if (!state.isAdmin) return;
-          renderDatalists();
-          const e = entryId ? state.data.strokeEntries.find((item) => item.id === entryId) : null;
-          document.getElementById('stroke-id').value = e ? e.id : '';
-          document.getElementById('stroke-player-name').value = e ? e.playerName || '' : '';
-          document.getElementById('stroke-team-name').value = e ? e.team || '' : '';
-          document.getElementById('stroke-division').value = e ? e.division || state.strokeDivision : state.strokeDivision;
-          document.getElementById('stroke-gates-played').value = e ? Number(e.gatesPlayed) : 36;
-          document.getElementById('stroke-r1').value = e ? Number(e.r1) || 0 : 0;
-          document.getElementById('stroke-r2').value = e ? Number(e.r2) || 0 : 0;
-          document.getElementById('stroke-r3').value = e ? Number(e.r3) || 0 : 0;
-          document.getElementById('stroke-notes').value = e ? e.notes || '' : '';
-          document.getElementById('stroke-modal-title').textContent = e ? '✏️ แก้ไขคะแนน STROKE (36 เกท)' : '🏌️ บันทึกคะแนน STROKE (3 รอบ 36 เกท)';
-          document.getElementById('gate-helper-panel').classList.add('hidden');
-          updateStrokeModalPreview();
-          document.getElementById('stroke-modal').classList.remove('hidden');
-        }
-
-        function getNextFreeMatchNo() {
-          const used = new Set(state.data.matches.map((m) => Number(m.matchNo)).filter(Boolean));
-          for (let i = 1; i <= 60; i++) if (!used.has(i)) return i;
-          return 1;
-        }
-
-        function populateFwTimeDropdowns(selectedTime) {
-          const hourSel = document.getElementById('fw-time-hour'), minSel = document.getElementById('fw-time-minute'), hid = document.getElementById('fw-time');
-          const m = String(selectedTime || '09:00').match(/^(\d{1,2})[:.](\d{2})$/);
-          const selH = m ? String(Math.min(22, Math.max(6, Number(m[1])))).padStart(2, '0') : '09';
-          const selM = m ? String(Math.min(55, Math.max(0, Number(m[2])))).padStart(2, '0') : '00';
-          let hHtml = '', mHtml = '';
-          for (let h = 6; h <= 22; h++) { const s = String(h).padStart(2, '0'); hHtml += '<option value="' + s + '"' + (s === selH ? ' selected' : '') + '>' + s + '</option>'; }
-          for (let mi = 0; mi < 60; mi += 5) { const s = String(mi).padStart(2, '0'); mHtml += '<option value="' + s + '"' + (s === selM ? ' selected' : '') + '>' + s + '</option>'; }
-          hourSel.innerHTML = hHtml; minSel.innerHTML = mHtml;
-          hid.value = selH + ':' + selM;
-        }
-
-        function updateFwTypeLabels() {
-          const isTeam = document.getElementById('fw-event-type').value === 'ทีม';
-          document.getElementById('fw-home-score-label').textContent = isTeam ? 'คู่ที่ชนะ (เต็ม 2 ใน 3)' : 'จำนวนเกทที่ชนะ';
-          document.getElementById('fw-away-score-label').textContent = isTeam ? 'คู่ที่ชนะ (เต็ม 2 ใน 3)' : 'จำนวนเกทที่ชนะ';
-          document.getElementById('fw-rule-hint').textContent = isTeam ? 'ประเภททีม: แข่งแบบชนะ 2 ใน 3 คู่' : 'ประเภทบุคคล: ถึง 7 เกทก่อนชนะ (เสมอตัดสินเกท 13)';
-          document.getElementById('fw-extra-gate-box').classList.toggle('opacity-50', isTeam);
-        }
-
-        function openFairwayModal(matchId) {
-          if (!state.isAdmin) return;
-          renderDatalists();
-          const m = matchId ? state.data.matches.find((item) => item.id === matchId) : null;
-          const numSel = document.getElementById('fw-number');
-          const targetNo = (m && Number(m.matchNo)) || getNextFreeMatchNo();
-          let noHtml = '';
-          for (let i = 1; i <= 60; i++) noHtml += '<option value="' + i + '"' + (i === targetNo ? ' selected' : '') + '>คู่ที่ ' + i + '</option>';
-          numSel.innerHTML = noHtml;
-
-          document.getElementById('fw-id').value = m ? m.id : '';
-          document.getElementById('fw-date').value = m ? m.date : state.selectedDate === 'all' ? getTodayStr() : state.selectedDate;
-          populateFwTimeDropdowns(m ? m.time : '09:00');
-          document.getElementById('fw-division').value = m ? m.division || DIVISIONS[0] : DIVISIONS[0];
-          document.getElementById('fw-event-type').value = m ? m.eventType || 'บุคคล' : 'บุคคล';
-          document.getElementById('fw-group').value = m ? normalizeGroup(m.group) : 'R1';
-          document.getElementById('fw-status').value = m ? m.status || 'upcoming' : 'upcoming';
-          document.getElementById('fw-home-team').value = m ? m.homeTeam || '' : '';
-          document.getElementById('fw-away-team').value = m ? m.awayTeam || '' : '';
-          document.getElementById('fw-home-score').value = m ? Number(m.homeScore) || 0 : 0;
-          document.getElementById('fw-away-score').value = m ? Number(m.awayScore) || 0 : 0;
-          document.getElementById('fw-home-attendance').value = m && m.homeAttendance === 'forfeit' ? 'forfeit' : 'played';
-          document.getElementById('fw-away-attendance').value = m && m.awayAttendance === 'forfeit' ? 'forfeit' : 'played';
-          document.getElementById('fw-extra-gate13').checked = Boolean(m && m.extraGate13);
-          document.getElementById('fw-notes').value = m ? m.notes || '' : '';
-          document.getElementById('fairway-modal-title').textContent = m ? '✏️ แก้ไขคู่แข่งขัน FAIRWAY' : '⛳ เพิ่มคู่แข่งขัน FAIRWAY (นับจำนวนเกท)';
-          updateFwTypeLabels();
-          document.getElementById('fairway-modal').classList.remove('hidden');
-        }
-
-        // ==================== จัดการทีม & ลีก ====================
-        function updateTeamPreviewBadge() {
-          const preview = document.getElementById('team-badge-preview');
-          const s = document.getElementById('team-shortname-input').value.trim();
-          const n = document.getElementById('team-name-input').value.trim();
-          preview.textContent = s || (n.slice(0, 4) || 'ชื่อย่อ');
-          preview.style.backgroundColor = document.getElementById('team-color-input').value || TEAM_COLORS[0];
-        }
-
-        function resetTeamForm() {
-          document.getElementById('team-edit-id').value = '';
-          document.getElementById('team-name-input').value = '';
-          document.getElementById('team-shortname-input').value = '';
-          document.getElementById('team-division-select').value = DIVISIONS[0];
-          document.getElementById('team-color-input').value = TEAM_COLORS[state.data.teams.length % TEAM_COLORS.length];
-          document.getElementById('team-submit-btn').textContent = '+ เพิ่มทีม';
-          document.getElementById('team-cancel-edit-btn').classList.add('hidden');
-          updateTeamPreviewBadge();
-        }
-
-        function renderTeamsModalList() {
-          const box = document.getElementById('team-color-swatches');
-          if (box && !box.innerHTML) {
-            box.innerHTML = TEAM_COLORS.slice(0, 10).map((c) => '<button type="button" data-pick-color="' + c + '" class="w-5 h-5 rounded-full border border-white shadow-xs cursor-pointer" style="background-color:' + c + ';"></button>').join('');
-            box.querySelectorAll('button[data-pick-color]').forEach((b) => b.addEventListener('click', () => { document.getElementById('team-color-input').value = b.getAttribute('data-pick-color'); updateTeamPreviewBadge(); }));
-          }
-          const container = document.getElementById('teams-list-container');
-          const visibleTeams = state.data.teams.filter((t) => !isWbMetaTeam(t));
-          if (!visibleTeams.length) { container.innerHTML = '<div class="sm:col-span-2 p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">ยังไม่มีรายชื่อทีมวู้ดบอล</div>'; return; }
-          container.innerHTML = visibleTeams.map((t, idx) => {
-            const color = t.color || TEAM_COLORS[idx % TEAM_COLORS.length];
-            const shortLabel = (t.shortName || '').trim() || String(t.name || '').trim().slice(0, 4) || 'ทีม';
-            return (
-              '<article class="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden flex flex-col justify-between">' +
-              '<div class="h-1.5 w-full" style="background-color:' + escapeHtml(color) + ';"></div>' +
-              '<div class="p-3.5 space-y-2"><div class="flex items-start gap-2.5"><div class="w-11 h-11 rounded-xl text-white font-extrabold text-xs flex items-center justify-center shrink-0" style="background-color:' + escapeHtml(color) + ';">' + escapeHtml(shortLabel) + '</div><div class="min-w-0 flex-1"><p class="font-bold text-slate-900 text-sm break-words">' + escapeHtml(t.name) + '</p><span class="inline-block mt-1 px-2 py-0.5 rounded bg-lime-50 text-lime-800 text-[10px] font-semibold">' + escapeHtml(t.division || DIVISIONS[0]) + '</span></div></div>' +
-              '<div class="flex justify-end gap-1.5 pt-2 border-t border-slate-100"><button type="button" data-edit-team="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold cursor-pointer">✏️ แก้ไข</button><button type="button" data-del-team="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-semibold cursor-pointer">🗑️ ลบ</button></div></div></article>'
-            );
-          }).join('');
-          container.querySelectorAll('button[data-edit-team]').forEach((b) => b.addEventListener('click', () => {
-            const t = state.data.teams.find((item) => item.id === b.getAttribute('data-edit-team'));
-            if (!t) return;
-            document.getElementById('team-edit-id').value = t.id;
-            document.getElementById('team-name-input').value = t.name || '';
-            document.getElementById('team-shortname-input').value = t.shortName || '';
-            document.getElementById('team-division-select').value = t.division || DIVISIONS[0];
-            document.getElementById('team-color-input').value = t.color || TEAM_COLORS[0];
-            document.getElementById('team-submit-btn').textContent = 'บันทึกการแก้ไข';
-            document.getElementById('team-cancel-edit-btn').classList.remove('hidden');
-            updateTeamPreviewBadge();
-          }));
-          container.querySelectorAll('button[data-del-team]').forEach((b) => b.addEventListener('click', async () => {
-            const id = b.getAttribute('data-del-team');
-            state.data.teams = state.data.teams.filter((t) => t.id !== id);
-            saveLocal(); renderTeamsModalList(); renderAll(); await pushToSheet();
-            showToast('ลบรายชื่อทีมเรียบร้อยแล้ว', 'info');
-          }));
-        }
-
-        function renderLeaguesModalList() {
-          const container = document.getElementById('leagues-list-container');
-          const leagues = Array.from(new Set((state.data.leagues || []).map((s) => String(s || '').trim()).filter(Boolean)));
-          state.data.leagues = leagues;
-          container.innerHTML = leagues.length
-            ? leagues.map((lg, idx) => '<div class="flex items-center justify-between gap-2 px-3 py-2.5 text-sm"><span class="font-medium text-slate-800 truncate">' + escapeHtml(lg) + '</span><button type="button" data-del-lg="' + idx + '" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-semibold cursor-pointer">🗑️ ลบ</button></div>').join('')
-            : '<div class="p-4 text-center text-xs text-slate-400">ยังไม่มีรายการแข่งขัน</div>';
-          container.querySelectorAll('button[data-del-lg]').forEach((b) => b.addEventListener('click', async () => {
-            state.data.leagues.splice(Number(b.getAttribute('data-del-lg')), 1);
-            saveLocal(); renderLeaguesModalList(); renderDatalists(); await pushToSheet();
-          }));
-        }
-
-        function renderDatalists() {
-          const teamListEl = document.getElementById('team-options');
-          if (teamListEl) {
-            const names = Array.from(new Set([TBD_TEAM].concat(state.data.teams.filter((t) => !isWbMetaTeam(t)).map((t) => t.name)).concat(state.data.strokeEntries.map((e) => e.team)).filter(Boolean)));
-            teamListEl.innerHTML = names.map((nm) => '<option value="' + escapeHtml(nm) + '"></option>').join('');
-          }
-          const lgSel = document.getElementById('fw-league');
-          if (lgSel) {
-            const list = state.data.leagues.length ? state.data.leagues : ['วู้ดบอล ริมกกเกมส์ 2026'];
-            lgSel.innerHTML = list.map((lg) => '<option value="' + escapeHtml(lg) + '">' + escapeHtml(lg) + '</option>').join('');
+          try {
+            if (!state.isAdmin) return;
+            renderDatalists();
+            const e = entryId ? state.data.strokeEntries.find((item) => item.id === entryId) : null;
+            document.getElementById('stroke-id').value = e ? e.id : '';
+            document.getElementById('stroke-player-name').value = e ? e.playerName || '' : '';
+            document.getElementById('stroke-team-name').value = e ? e.team || '' : '';
+            document.getElementById('stroke-division').value = e ? e.division || state.strokeDivision : state.strokeDivision;
+            document.getElementById('stroke-gates-played').value = e ? Number(e.gatesPlayed) : 36;
+            document.getElementById('stroke-r1').value = e ? Number(e.r1) || 0 : 0;
+            document.getElementById('stroke-r2').value = e ? Number(e.r2) || 0 : 0;
+            document.getElementById('stroke-r3').value = e ? Number(e.r3) || 0 : 0;
+            document.getElementById('stroke-notes').value = e ? e.notes || '' : '';
+            document.getElementById('stroke-modal-title').textContent = e ? '✏️ แก้ไขคะแนน STROKE (36 เกท)' : '🏌️ บันทึกคะแนน STROKE (3 รอบ 36 เกท)';
+            document.getElementById('gate-helper-panel').classList.add('hidden');
+            updateStrokeModalPreview();
+            document.getElementById('stroke-modal').classList.remove('hidden');
+          } catch (err) {
+            console.error('openStrokeModal error:', err);
           }
         }
 
@@ -2051,7 +2353,7 @@
         // ==================== UI, Auth & Events ====================
         function applyAuthUI() {
           const badgeEl = document.getElementById('admin-username-badge');
-          if (badgeEl) badgeEl.textContent = state.adminUsername || 'Admin';
+          if (badgeEl) badgeEl.textContent = 'Admin';
           const toggle = (id, show) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !show); };
           toggle('btn-open-login', !state.isAdmin);
           toggle('admin-header-controls', state.isAdmin);
@@ -2124,38 +2426,47 @@
               if (maybePromise && typeof maybePromise.then === 'function') await maybePromise;
               updateFullscreenButtonUI(true);
               return;
-            } catch (_) {}
+            } catch (err) {
+              console.warn('Fullscreen API fallback:', err);
+            }
           }
+
           updateFullscreenButtonUI(true);
           showToast('ขยายเต็มความกว้างหน้าจอแล้ว (กดอีกครั้งเพื่อย่อกลับ)', 'info');
         }
 
-        function bindEvents() {
+        const bindEvents = () => {
+          const on = (id, evName, handler) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener(evName, handler);
+          };
+
           const fsBtn = document.getElementById('btn-toggle-fullscreen');
           if (fsBtn) fsBtn.addEventListener('click', toggleFullscreenMode);
           const onFsChange = () => updateFullscreenButtonUI(Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement));
           document.addEventListener('fullscreenchange', onFsChange);
           document.addEventListener('webkitfullscreenchange', onFsChange);
 
-          document.getElementById('btn-confirm-cancel').addEventListener('click', () => { document.getElementById('confirm-modal').classList.add('hidden'); state.confirmCallback = null; });
-          document.getElementById('btn-confirm-ok').addEventListener('click', () => { document.getElementById('confirm-modal').classList.add('hidden'); if (typeof state.confirmCallback === 'function') state.confirmCallback(); state.confirmCallback = null; });
+          on('btn-confirm-cancel', 'click', () => { const cm = document.getElementById('confirm-modal'); if (cm) cm.classList.add('hidden'); state.confirmCallback = null; });
+          on('btn-confirm-ok', 'click', () => { const cm = document.getElementById('confirm-modal'); if (cm) cm.classList.add('hidden'); if (typeof state.confirmCallback === 'function') state.confirmCallback(); state.confirmCallback = null; });
 
-          document.getElementById('tab-view-stroke').addEventListener('click', () => switchMainView('stroke'));
-          document.getElementById('tab-view-fairway').addEventListener('click', () => switchMainView('fairway'));
-          document.getElementById('tab-view-bracket').addEventListener('click', () => switchMainView('bracket'));
+          on('tab-view-stroke', 'click', () => switchMainView('stroke'));
+          on('tab-view-fairway', 'click', () => switchMainView('fairway'));
+          on('tab-view-bracket', 'click', () => switchMainView('bracket'));
+          on('btn-open-bracket-top', 'click', () => switchMainView('bracket'));
 
           // STROKE Filters & Modal
           document.querySelectorAll('.stroke-div-btn').forEach((b) => b.addEventListener('click', () => { state.strokeDivision = b.getAttribute('data-stroke-div'); renderStrokeView(); }));
-          document.getElementById('stroke-team-count-rule').addEventListener('change', (e) => { state.strokeTeamCountRule = e.target.value; renderStrokeView(); });
-          document.getElementById('stroke-search-input').addEventListener('input', (e) => { state.strokeSearch = e.target.value; renderStrokeView(); });
-          document.getElementById('btn-open-add-stroke').addEventListener('click', () => openStrokeModal(null));
-          document.getElementById('btn-stroke-add-inline').addEventListener('click', () => openStrokeModal(null));
-          document.getElementById('btn-close-stroke-modal').addEventListener('click', () => document.getElementById('stroke-modal').classList.add('hidden'));
-          document.getElementById('btn-cancel-stroke-modal').addEventListener('click', () => document.getElementById('stroke-modal').classList.add('hidden'));
+          on('stroke-team-count-rule', 'change', (e) => { state.strokeTeamCountRule = e.target.value; renderStrokeView(); });
+          on('stroke-search-input', 'input', (e) => { state.strokeSearch = e.target.value; renderStrokeView(); });
+          on('btn-open-add-stroke', 'click', () => openStrokeModal(null));
+          on('btn-stroke-add-inline', 'click', () => openStrokeModal(null));
+          on('btn-close-stroke-modal', 'click', () => document.getElementById('stroke-modal').classList.add('hidden'));
+          on('btn-cancel-stroke-modal', 'click', () => document.getElementById('stroke-modal').classList.add('hidden'));
           document.querySelectorAll('.stroke-round-input').forEach((inp) => inp.addEventListener('input', updateStrokeModalPreview));
-          document.getElementById('stroke-gates-played').addEventListener('input', updateStrokeModalPreview);
-          document.getElementById('btn-toggle-gate-helper').addEventListener('click', () => { buildGateHelperInputs(); document.getElementById('gate-helper-panel').classList.toggle('hidden'); });
-          document.getElementById('btn-apply-gate-helper').addEventListener('click', () => {
+          on('stroke-gates-played', 'input', updateStrokeModalPreview);
+          on('btn-toggle-gate-helper', 'click', () => { buildGateHelperInputs(); document.getElementById('gate-helper-panel').classList.toggle('hidden'); });
+          on('btn-apply-gate-helper', 'click', () => {
             const roundNo = document.getElementById('gate-helper-round-select').value;
             let sum = 0;
             document.querySelectorAll('.gate-cell-input').forEach((inp) => { sum += Math.min(10, Math.max(0, Number(inp.value) || 0)); });
@@ -2163,7 +2474,7 @@
             updateStrokeModalPreview();
             showToast('ใส่ผลรวมรอบที่ ' + roundNo + ' = ' + sum + ' แต้มแล้ว', 'success');
           });
-          document.getElementById('stroke-form').addEventListener('submit', async (e) => {
+          on('stroke-form', 'submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('stroke-id').value;
             const entry = {
@@ -2185,29 +2496,29 @@
           });
 
           // FAIRWAY Filters & Modal
-          document.getElementById('btn-prev-day').addEventListener('click', () => { state.userPickedDate = true; state.selectedDate = shiftDateStr(state.selectedDate, -1); renderFairwayView(); });
-          document.getElementById('btn-next-day').addEventListener('click', () => { state.userPickedDate = true; state.selectedDate = shiftDateStr(state.selectedDate, 1); renderFairwayView(); });
-          document.getElementById('date-picker').addEventListener('change', (e) => { if (e.target.value) { state.userPickedDate = true; state.selectedDate = e.target.value; renderFairwayView(); } });
+          on('btn-prev-day', 'click', () => { state.userPickedDate = true; state.selectedDate = shiftDateStr(state.selectedDate, -1); renderFairwayView(); });
+          on('btn-next-day', 'click', () => { state.userPickedDate = true; state.selectedDate = shiftDateStr(state.selectedDate, 1); renderFairwayView(); });
+          on('date-picker', 'change', (e) => { if (e.target.value) { state.userPickedDate = true; state.selectedDate = e.target.value; renderFairwayView(); } });
           document.querySelectorAll('.day-shortcut-btn').forEach((btn) => btn.addEventListener('click', () => {
             state.userPickedDate = true; const m = btn.getAttribute('data-date-mode'), t = getTodayStr();
             state.selectedDate = m === 'yesterday' ? shiftDateStr(t, -1) : m === 'today' ? t : m === 'tomorrow' ? shiftDateStr(t, 1) : 'all'; renderFairwayView();
           }));
-          document.getElementById('fw-search-input').addEventListener('input', (e) => { state.fwSearch = e.target.value; renderFairwayView(); });
-          document.getElementById('btn-fw-empty-clear').addEventListener('click', () => { state.userPickedDate = true; state.selectedDate = 'all'; state.fwDivFilter = 'all'; state.fwTypeFilter = 'all'; state.fwStageFilter = 'all'; state.fwSearch = ''; document.getElementById('fw-search-input').value = ''; renderFairwayView(); });
+          on('fw-search-input', 'input', (e) => { state.fwSearch = e.target.value; renderFairwayView(); });
+          on('btn-fw-empty-clear', 'click', () => { state.userPickedDate = true; state.selectedDate = 'all'; state.fwDivFilter = 'all'; state.fwTypeFilter = 'all'; state.fwStageFilter = 'all'; state.fwSearch = ''; document.getElementById('fw-search-input').value = ''; renderFairwayView(); });
 
-          document.getElementById('btn-open-add-fairway').addEventListener('click', () => openFairwayModal(null));
-          document.getElementById('btn-fw-empty-add').addEventListener('click', () => openFairwayModal(null));
-          document.getElementById('btn-close-fairway-modal').addEventListener('click', () => document.getElementById('fairway-modal').classList.add('hidden'));
-          document.getElementById('btn-cancel-fairway-modal').addEventListener('click', () => document.getElementById('fairway-modal').classList.add('hidden'));
-          document.getElementById('btn-tbd-home').addEventListener('click', () => { document.getElementById('fw-home-team').value = TBD_TEAM; });
-          document.getElementById('btn-tbd-away').addEventListener('click', () => { document.getElementById('fw-away-team').value = TBD_TEAM; });
-          document.getElementById('fw-event-type').addEventListener('change', updateFwTypeLabels);
-          document.getElementById('fw-time-hour').addEventListener('change', () => { document.getElementById('fw-time').value = document.getElementById('fw-time-hour').value + ':' + document.getElementById('fw-time-minute').value; });
-          document.getElementById('fw-time-minute').addEventListener('change', () => { document.getElementById('fw-time').value = document.getElementById('fw-time-hour').value + ':' + document.getElementById('fw-time-minute').value; });
+          on('btn-open-add-fairway', 'click', () => openFairwayModal(null));
+          on('btn-fw-empty-add', 'click', () => openFairwayModal(null));
+          on('btn-close-fairway-modal', 'click', () => document.getElementById('fairway-modal').classList.add('hidden'));
+          on('btn-cancel-fairway-modal', 'click', () => document.getElementById('fairway-modal').classList.add('hidden'));
+          on('btn-tbd-home', 'click', () => { document.getElementById('fw-home-team').value = TBD_TEAM; });
+          on('btn-tbd-away', 'click', () => { document.getElementById('fw-away-team').value = TBD_TEAM; });
+          on('fw-event-type', 'change', updateFwTypeLabels);
+          on('fw-time-hour', 'change', () => { document.getElementById('fw-time').value = document.getElementById('fw-time-hour').value + ':' + document.getElementById('fw-time-minute').value; });
+          on('fw-time-minute', 'change', () => { document.getElementById('fw-time').value = document.getElementById('fw-time-hour').value + ':' + document.getElementById('fw-time-minute').value; });
           document.querySelectorAll('.time-preset-btn').forEach((b) => b.addEventListener('click', () => populateFwTimeDropdowns(b.getAttribute('data-time'))));
-          document.getElementById('btn-suggest-next-time').addEventListener('click', () => { populateFwTimeDropdowns('10:30'); showToast('ตั้งเวลาแนะนำเป็น 10:30 น.', 'info'); });
+          on('btn-suggest-next-time', 'click', () => { populateFwTimeDropdowns('10:30'); showToast('ตั้งเวลาแนะนำเป็น 10:30 น.', 'info'); });
 
-          document.getElementById('fairway-form').addEventListener('submit', async (e) => {
+          on('fairway-form', 'submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('fw-id').value;
             const matchObj = {
@@ -2237,24 +2548,24 @@
           });
 
           // Bracket filters
-          document.getElementById('bracket-div-filter').addEventListener('change', (e) => { state.bracketDivFilter = e.target.value; renderBracketView(); });
-          document.getElementById('bracket-type-filter').addEventListener('change', (e) => { state.bracketTypeFilter = e.target.value; renderBracketView(); });
+          on('bracket-div-filter', 'change', (e) => { state.bracketDivFilter = e.target.value; renderBracketView(); });
+          on('bracket-type-filter', 'change', (e) => { state.bracketTypeFilter = e.target.value; renderBracketView(); });
 
           // Sync / LINE / PDF / CSV
-          document.getElementById('btn-sync-now').addEventListener('click', () => syncFromSheet(true));
-          document.getElementById('btn-open-report').addEventListener('click', () => { document.getElementById('report-text-area').value = buildLineReport(); document.getElementById('report-modal').classList.remove('hidden'); });
-          document.getElementById('btn-copy-stroke-line').addEventListener('click', () => { state.mainView = 'stroke'; const a = document.getElementById('report-text-area'); a.value = buildLineReport(); document.getElementById('report-modal').classList.remove('hidden'); a.select(); document.execCommand('copy'); showToast('คัดลอกผล STROKE ส่ง LINE แล้ว', 'success'); });
-          document.getElementById('btn-close-report').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
-          document.getElementById('btn-copy-report').addEventListener('click', () => { const a = document.getElementById('report-text-area'); a.select(); document.execCommand('copy'); showToast('คัดลอกข้อความส่ง LINE แล้ว', 'success'); });
+          on('btn-sync-now', 'click', () => syncFromSheet(true));
+          on('btn-open-report', 'click', () => { document.getElementById('report-text-area').value = buildLineReport(); document.getElementById('report-modal').classList.remove('hidden'); });
+          on('btn-copy-stroke-line', 'click', () => { state.mainView = 'stroke'; const a = document.getElementById('report-text-area'); a.value = buildLineReport(); document.getElementById('report-modal').classList.remove('hidden'); a.select(); document.execCommand('copy'); showToast('คัดลอกผล STROKE ส่ง LINE แล้ว', 'success'); });
+          on('btn-close-report', 'click', () => document.getElementById('report-modal').classList.add('hidden'));
+          on('btn-copy-report', 'click', () => { const a = document.getElementById('report-text-area'); a.select(); document.execCommand('copy'); showToast('คัดลอกข้อความส่ง LINE แล้ว', 'success'); });
 
-          document.getElementById('btn-open-pdf').addEventListener('click', () => openPdfModal('summary'));
-          document.getElementById('btn-open-handwrite-pdf').addEventListener('click', () => openPdfModal('handwrite'));
-          document.getElementById('btn-close-pdf').addEventListener('click', () => document.getElementById('pdf-modal').classList.add('hidden'));
-          document.getElementById('btn-download-pdf').addEventListener('click', downloadCurrentPdfFile);
-          document.getElementById('btn-print-pdf').addEventListener('click', printCurrentPdfDocument);
-          document.getElementById('btn-download-print-html').addEventListener('click', downloadStandalonePrintHtml);
+          on('btn-open-pdf', 'click', () => openPdfModal('summary'));
+          on('btn-open-handwrite-pdf', 'click', () => openPdfModal('handwrite'));
+          on('btn-close-pdf', 'click', () => document.getElementById('pdf-modal').classList.add('hidden'));
+          on('btn-download-pdf', 'click', downloadCurrentPdfFile);
+          on('btn-print-pdf', 'click', printCurrentPdfDocument);
+          on('btn-download-print-html', 'click', downloadStandalonePrintHtml);
 
-          document.getElementById('btn-direct-csv').addEventListener('click', () => {
+          on('btn-direct-csv', 'click', () => {
             if (state.mainView === 'stroke') {
               const { completeList, incompleteList } = getStrokeRankings(state.strokeDivision);
               const rows = [['รุ่น', 'นักกีฬา', 'โรงเรียน', 'รอบ 1', 'รอบ 2', 'รอบ 3', 'เกทที่เล่น', 'รวม 36 เกท', 'สถานะคิดคะแนน']];
@@ -2269,15 +2580,119 @@
           });
 
           // Admin Auth, Teams, Leagues, Sheets, Password
-          document.getElementById('btn-open-login').addEventListener('click', () => { document.getElementById('login-username').value = state.adminUsername || 'admin'; document.getElementById('login-password').value = ''; document.getElementById('login-modal').classList.remove('hidden'); document.getElementById('login-password').focus(); });
-          document.getElementById('btn-close-login').addEventListener('click', () => document.getElementById('login-modal').classList.add('hidden'));
-          document.getElementById('login-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (document.getElementById('login-username').value.trim() === state.adminUsername && document.getElementById('login-password').value === state.adminPassword) {
-              state.isAdmin = true; saveLocal(); document.getElementById('login-modal').classList.add('hidden'); renderAll(); showToast('เข้าสู่ระบบ Admin สำเร็จ', 'success');
-            } else showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+          const setLoginStatus = (type, msg) => {
+            const box = document.getElementById('login-error-msg');
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const baseInputCls = 'w-full pl-3 pr-10 py-2 rounded-xl border text-sm transition ';
+            if (!box) return;
+            if (!type || type === 'hide') {
+              box.classList.add('hidden');
+              box.textContent = '';
+              if (uEl) uEl.className = baseInputCls + 'border-slate-200';
+              if (pEl) pEl.className = baseInputCls + 'border-slate-200';
+              return;
+            }
+            box.textContent = msg || '';
+            box.classList.remove('hidden');
+            if (type === 'success') {
+              box.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + 'border-emerald-400 bg-emerald-50/30';
+              if (pEl) pEl.className = baseInputCls + 'border-emerald-400 bg-emerald-50/30';
+            } else if (type === 'warning') {
+              box.className = 'text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + (!uEl.value.trim() ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200');
+              if (pEl) pEl.className = baseInputCls + (!pEl.value.trim() ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200');
+            } else {
+              box.className = 'text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + 'border-red-400 bg-red-50/30';
+              if (pEl) pEl.className = baseInputCls + 'border-red-400 bg-red-50/30';
+            }
+          };
+
+          const resetLoginModalFields = () => {
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const btnU = document.getElementById('btn-toggle-login-user');
+            const btnP = document.getElementById('btn-toggle-login-pass');
+            if (uEl) { uEl.value = ''; uEl.type = 'password'; uEl.setAttribute('readonly', 'readonly'); }
+            if (pEl) { pEl.value = ''; pEl.type = 'password'; pEl.setAttribute('readonly', 'readonly'); }
+            if (btnU) btnU.textContent = '👁️';
+            if (btnP) btnP.textContent = '👁️';
+            setLoginStatus('hide');
+          };
+
+          on('btn-toggle-login-user', 'click', () => {
+            const uEl = document.getElementById('login-username');
+            const btn = document.getElementById('btn-toggle-login-user');
+            if (!uEl || !btn) return;
+            const show = uEl.type === 'password';
+            uEl.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
           });
-          document.getElementById('btn-logout').addEventListener('click', () => { state.isAdmin = false; saveLocal(); renderAll(); showToast('ออกจากระบบ Admin แล้ว', 'info'); });
+          on('btn-toggle-login-pass', 'click', () => {
+            const pEl = document.getElementById('login-password');
+            const btn = document.getElementById('btn-toggle-login-pass');
+            if (!pEl || !btn) return;
+            const show = pEl.type === 'password';
+            pEl.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+          });
+          on('login-username', 'input', () => setLoginStatus('hide'));
+          on('login-password', 'input', () => setLoginStatus('hide'));
+
+          on('btn-check-login', 'click', () => {
+            const u = (document.getElementById('login-username').value || '').trim();
+            const p = (document.getElementById('login-password').value || '').trim();
+            if (!u || !p) {
+              setLoginStatus('warning', '⚠️ กรุณากรอกทั้งชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+              return;
+            }
+            if (verifyAdminLogin(u, p)) {
+              setLoginStatus('success', '✅ ชื่อผู้ใช้และรหัสผ่านถูกต้อง พร้อมกดปุ่ม "เข้าสู่ระบบ" ได้เลย');
+            } else {
+              setLoginStatus('error', '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองกดปุ่ม 👁️ เพื่อตรวจสอบข้อความที่พิมพ์)');
+            }
+          });
+
+          on('btn-open-login', 'click', () => {
+            resetLoginModalFields();
+            document.getElementById('login-modal').classList.remove('hidden');
+          });
+          on('btn-close-login', 'click', () => {
+            resetLoginModalFields();
+            document.getElementById('login-modal').classList.add('hidden');
+          });
+          on('login-form', 'submit', (e) => {
+            e.preventDefault();
+            const u = (document.getElementById('login-username').value || '').trim();
+            const p = (document.getElementById('login-password').value || '').trim();
+            if (!u || !p) {
+              setLoginStatus('warning', '⚠️ กรุณากรอกทั้งชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+              return;
+            }
+            if (verifyAdminLogin(u, p)) {
+              state.isAdmin = true;
+              state.adminUsername = u;
+              state.sessionPassword = p;
+              resetLoginModalFields();
+              saveLocal();
+              document.getElementById('login-modal').classList.add('hidden');
+              renderAll();
+              showToast('เข้าสู่ระบบ Admin สำเร็จ', 'success');
+            } else {
+              setLoginStatus('error', '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองกดปุ่ม 👁️ เพื่อตรวจสอบข้อความที่พิมพ์)');
+              showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+            }
+          });
+          on('btn-logout', 'click', () => {
+            state.isAdmin = false;
+            state.adminUsername = '';
+            state.sessionPassword = '';
+            saveLocal();
+            renderAll();
+            showToast('ออกจากระบบ Admin แล้ว', 'info');
+          });
 
           const handleResetDemo = () => {
             if (!state.isAdmin) return;
@@ -2286,47 +2701,95 @@
               saveLocal(); renderAll(); await pushToSheet(); showToast('รีเซ็ตข้อมูลตัวอย่างวู้ดบอลแล้ว', 'info');
             });
           };
-          document.getElementById('btn-reset-demo-header').addEventListener('click', handleResetDemo);
-          document.getElementById('btn-reset-demo').addEventListener('click', handleResetDemo);
+          on('btn-reset-demo-header', 'click', handleResetDemo);
+          on('btn-reset-demo', 'click', handleResetDemo);
 
-          document.getElementById('btn-open-teams').addEventListener('click', () => { resetTeamForm(); renderTeamsModalList(); document.getElementById('teams-modal').classList.remove('hidden'); });
-          document.getElementById('btn-close-teams').addEventListener('click', () => document.getElementById('teams-modal').classList.add('hidden'));
-          document.getElementById('team-name-input').addEventListener('input', updateTeamPreviewBadge);
-          document.getElementById('team-shortname-input').addEventListener('input', updateTeamPreviewBadge);
-          document.getElementById('team-color-input').addEventListener('input', updateTeamPreviewBadge);
-          document.getElementById('team-cancel-edit-btn').addEventListener('click', resetTeamForm);
-          document.getElementById('team-form').addEventListener('submit', async (e) => {
+          on('btn-open-teams', 'click', () => { resetTeamForm(); renderTeamsModalList(); document.getElementById('teams-modal').classList.remove('hidden'); });
+          on('btn-close-teams', 'click', () => document.getElementById('teams-modal').classList.add('hidden'));
+          on('team-name-input', 'input', updateTeamPreviewBadge);
+          on('team-shortname-input', 'input', updateTeamPreviewBadge);
+          on('team-color-input', 'input', updateTeamPreviewBadge);
+          on('team-cancel-edit-btn', 'click', resetTeamForm);
+          on('team-form', 'submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('team-edit-id').value;
-            const payload = { name: document.getElementById('team-name-input').value.trim(), shortName: document.getElementById('team-shortname-input').value.trim(), division: document.getElementById('team-division-select').value, color: document.getElementById('team-color-input').value || TEAM_COLORS[0] };
-            if (!payload.name) return;
-            if (editId) { const idx = state.data.teams.findIndex((t) => t.id === editId); if (idx !== -1) state.data.teams[idx] = Object.assign({}, state.data.teams[idx], payload); }
-            else state.data.teams.push(Object.assign({ id: 'wbteam-' + Date.now() }, payload));
-            resetTeamForm(); saveLocal(); renderTeamsModalList(); renderAll(); await pushToSheet();
-            showToast('บันทึกข้อมูลทีมวู้ดบอลแล้ว', 'success');
+            const name = document.getElementById('team-name-input').value.trim();
+            if (!name) return;
+            const payload = {
+              name,
+              shortName: document.getElementById('team-shortname-input').value.trim(),
+              division: document.getElementById('team-division-select').value || DIVISIONS[0],
+              color: document.getElementById('team-color-input').value || TEAM_COLORS[0],
+            };
+            if (editId) {
+              const idx = state.data.teams.findIndex((t) => t.id === editId);
+              if (idx !== -1) state.data.teams[idx] = Object.assign({}, state.data.teams[idx], payload);
+            } else {
+              state.data.teams.push(Object.assign({ id: 'wbteam-' + Date.now() }, payload));
+            }
+            resetTeamForm();
+            saveLocal();
+            renderTeamsModalList();
+            renderAll();
+            const res = await pushToSheet();
+            showToast(res.ok ? 'บันทึกข้อมูลทีมวู้ดบอลและซิงค์ Sheets แล้ว' : 'บันทึกในเครื่องแล้ว', res.ok ? 'success' : 'warning');
           });
 
-          document.getElementById('btn-open-leagues').addEventListener('click', () => { renderLeaguesModalList(); document.getElementById('leagues-modal').classList.remove('hidden'); });
-          document.getElementById('btn-close-leagues').addEventListener('click', () => document.getElementById('leagues-modal').classList.add('hidden'));
-          document.getElementById('league-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = document.getElementById('league-name-input').value.trim(); if (!name) return;
-            if (state.data.leagues.indexOf(name) === -1) state.data.leagues.push(name);
+          // จัดการรายการ/ลีก
+          on('btn-open-leagues', 'click', () => {
+            document.getElementById('league-edit-index').value = '-1';
             document.getElementById('league-name-input').value = '';
-            saveLocal(); renderLeaguesModalList(); renderDatalists(); await pushToSheet();
-            showToast('เพิ่มรายการแข่งขันแล้ว', 'success');
+            document.getElementById('league-submit-btn').textContent = '+ เพิ่ม';
+            document.getElementById('league-cancel-edit-btn').classList.add('hidden');
+            renderLeaguesModalList();
+            document.getElementById('leagues-modal').classList.remove('hidden');
+          });
+          on('btn-close-leagues', 'click', () => document.getElementById('leagues-modal').classList.add('hidden'));
+          on('league-cancel-edit-btn', 'click', () => {
+            document.getElementById('league-edit-index').value = '-1';
+            document.getElementById('league-name-input').value = '';
+            document.getElementById('league-submit-btn').textContent = '+ เพิ่ม';
+            document.getElementById('league-cancel-edit-btn').classList.add('hidden');
+          });
+          on('league-form', 'submit', async (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('league-name-input').value.trim();
+            if (!newName) return;
+            const editIdx = Number(document.getElementById('league-edit-index').value);
+            if (!Number.isNaN(editIdx) && editIdx >= 0 && state.data.leagues[editIdx]) {
+              const oldName = state.data.leagues[editIdx];
+              state.data.leagues[editIdx] = newName;
+              state.data.matches.forEach((m) => { if (m.league === oldName) m.league = newName; });
+            } else if (state.data.leagues.indexOf(newName) === -1) {
+              state.data.leagues.push(newName);
+            }
+            document.getElementById('league-edit-index').value = '-1';
+            document.getElementById('league-name-input').value = '';
+            document.getElementById('league-submit-btn').textContent = '+ เพิ่ม';
+            document.getElementById('league-cancel-edit-btn').classList.add('hidden');
+            saveLocal();
+            renderLeaguesModalList();
+            renderAll();
+            const res = await pushToSheet({ leagueAction: 'save' });
+            showToast(res.ok ? 'บันทึกรายการแข่งขันและซิงค์ Sheets แล้ว' : 'บันทึกรายการในเครื่องแล้ว', res.ok ? 'success' : 'warning');
           });
 
-          document.getElementById('btn-open-sheets').addEventListener('click', () => {
+          // ตั้งค่า Google Sheets
+          on('btn-open-sheets', 'click', () => {
             document.getElementById('sheet-url-input').value = state.sheetUrl || DEFAULT_SHEET_URL;
-            document.getElementById('sheet-diagnostic-text').textContent = state.lastSyncError ? 'สถานะล่าสุด: ' + state.lastSyncError : 'เชื่อมต่อ Google Sheets (sportId: woodball) • อัปเดตล่าสุด: ' + (state.lastSyncTime || 'ยังไม่ได้ซิงค์');
+            document.getElementById('sheet-diagnostic-text').textContent = state.lastSyncError
+              ? 'สถานะล่าสุด: ' + state.lastSyncError
+              : 'เชื่อมต่อ Google Sheets (sportId: woodball) • อัปเดตล่าสุด: ' + (state.lastSyncTime || 'ยังไม่ได้ซิงค์');
             document.getElementById('sheets-modal').classList.remove('hidden');
           });
-          document.getElementById('btn-close-sheets').addEventListener('click', () => document.getElementById('sheets-modal').classList.add('hidden'));
-          document.getElementById('btn-reset-default-sheet').addEventListener('click', () => { document.getElementById('sheet-url-input').value = DEFAULT_SHEET_URL; });
-          document.getElementById('btn-test-sheet-conn').addEventListener('click', async () => {
-            const url = document.getElementById('sheet-url-input').value.trim(), diag = document.getElementById('sheet-diagnostic-text');
-            if (!url) return;
+          on('btn-close-sheets', 'click', () => document.getElementById('sheets-modal').classList.add('hidden'));
+          on('btn-reset-default-sheet', 'click', () => {
+            document.getElementById('sheet-url-input').value = DEFAULT_SHEET_URL;
+          });
+          on('btn-test-sheet-conn', 'click', async () => {
+            const url = document.getElementById('sheet-url-input').value.trim();
+            const diag = document.getElementById('sheet-diagnostic-text');
+            if (!url) { diag.textContent = 'กรุณากรอก URL ของ Google Apps Script'; return; }
             diag.textContent = 'กำลังทดสอบการเชื่อมต่อ...';
             try {
               const json = await fetchSheetReadJson(url);
@@ -2334,20 +2797,69 @@
               const allM = Array.isArray(payload.matches) ? payload.matches : [];
               const wbCount = allM.filter((m) => m && m.sportId === SPORT_ID).length;
               diag.textContent = '✅ เชื่อมต่อสำเร็จ! พบข้อมูลวู้ดบอล ' + wbCount + ' คู่ (และรักษาข้อมูลกีฬาอื่นไว้ ' + (allM.length - wbCount) + ' คู่)';
-            } catch (err) { diag.textContent = '❌ เชื่อมต่อไม่สำเร็จ: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'); }
+            } catch (err) {
+              diag.textContent = '❌ เชื่อมต่อไม่สำเร็จ: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ');
+            }
           });
-          document.getElementById('btn-save-sheet-url').addEventListener('click', async () => { state.sheetUrl = document.getElementById('sheet-url-input').value.trim() || DEFAULT_SHEET_URL; saveLocal(); document.getElementById('sheets-modal').classList.add('hidden'); await syncFromSheet(true); });
+          on('btn-save-sheet-url', 'click', async () => {
+            state.sheetUrl = document.getElementById('sheet-url-input').value.trim() || DEFAULT_SHEET_URL;
+            saveLocal();
+            document.getElementById('sheets-modal').classList.add('hidden');
+            await syncFromSheet(true);
+          });
 
-          document.getElementById('btn-open-password').addEventListener('click', () => { document.getElementById('new-admin-username').value = state.adminUsername || 'admin'; document.getElementById('new-admin-password').value = ''; document.getElementById('password-modal').classList.remove('hidden'); });
-          document.getElementById('btn-close-password').addEventListener('click', () => document.getElementById('password-modal').classList.add('hidden'));
-          document.getElementById('password-form').addEventListener('submit', (e) => {
+          on('btn-open-password', 'click', () => {
+            document.getElementById('new-admin-username').value = state.adminUsername || '';
+            document.getElementById('new-admin-password').value = '';
+            document.getElementById('new-admin-password').type = 'password';
+            const showCb = document.getElementById('toggle-show-new-password');
+            if (showCb) showCb.checked = false;
+            const curInfo = document.getElementById('current-admin-info');
+            if (curInfo) curInfo.textContent = state.adminUsername || 'Admin';
+            const errEl = document.getElementById('password-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+            document.getElementById('password-modal').classList.remove('hidden');
+          });
+          on('btn-close-password', 'click', () => document.getElementById('password-modal').classList.add('hidden'));
+          const showPassCb = document.getElementById('toggle-show-new-password');
+          if (showPassCb) {
+            showPassCb.addEventListener('change', (e) => {
+              document.getElementById('new-admin-password').type = e.target.checked ? 'text' : 'password';
+            });
+          }
+          on('password-form', 'submit', async (e) => {
             e.preventDefault();
-            const u = document.getElementById('new-admin-username').value.trim(), p = document.getElementById('new-admin-password').value;
-            if (u.length < 3) { showToast('ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร', 'warning'); return; }
-            state.adminUsername = u;
-            if (p) { if (p.length < 4) { showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'warning'); return; } state.adminPassword = p; }
-            saveLocal(); applyAuthUI(); document.getElementById('password-modal').classList.add('hidden');
-            showToast('บันทึกการตั้งค่าบัญชี Admin แล้ว', 'success');
+            const newUser = document.getElementById('new-admin-username').value.trim();
+            const newPass = document.getElementById('new-admin-password').value.trim();
+            const errEl = document.getElementById('password-error-msg');
+            const showInlineErr = (msg) => {
+              if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+              showToast(msg, 'warning');
+            };
+            if (!newUser) { showInlineErr('กรุณากรอกชื่อผู้ใช้ (Username)'); return; }
+            const effectivePass = newPass || state.sessionPassword;
+            if (!effectivePass) { showInlineErr('กรุณากรอกรหัสผ่านใหม่ด้วย'); return; }
+            if (errEl) errEl.classList.add('hidden');
+
+            const saveBtn = document.getElementById('btn-save-password');
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ กำลังเข้ารหัสและซิงค์...'; }
+
+            const newSalt = generateAuthSalt();
+            state.adminUsername = newUser;
+            state.sessionPassword = effectivePass;
+            state.authSalt = newSalt;
+            state.authHash = hashAdminCredentials(newUser, effectivePass, newSalt);
+            state.authUpdatedAt = Date.now();
+            saveLocal();
+            applyAuthUI();
+
+            let res = { ok: false };
+            try {
+              res = await pushToSheet();
+            } catch (_) {}
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'บันทึกการตั้งค่าบัญชี'; }
+            document.getElementById('password-modal').classList.add('hidden');
+            showToast(res && res.ok ? 'เข้ารหัสและบันทึกบัญชี Admin ขึ้น Google Sheets แล้ว' : 'เข้ารหัสและบันทึกบัญชี Admin ในเครื่องแล้ว', 'success');
           });
         }
 
@@ -2360,6 +2872,9 @@
             setInterval(() => syncFromSheet(false), 45000);
           } catch (err) {
             console.error('Init error:', err);
+            try {
+              showToast('เกิดข้อผิดพลาดในการเริ่มต้นระบบบางส่วน แต่ยังสามารถใช้งานหน้าจอหลักได้', 'warning');
+            } catch (_) {}
           }
         };
 

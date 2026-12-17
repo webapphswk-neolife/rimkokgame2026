@@ -112,7 +112,7 @@
             <div id="portal-admin-controls" class="hidden inline-flex items-center gap-1.5">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-bold">
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="portal-admin-badge">admin</span>
+                <span id="portal-admin-badge">Admin</span>
               </span>
               <button id="btn-portal-logout" type="button" title="ออกจากระบบ Admin" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 active:scale-95 text-red-200 border border-red-400/30 text-xs font-semibold transition cursor-pointer">
                 <span>ออก</span>
@@ -308,7 +308,7 @@
     </footer>
 
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm"></div>
     </div>
 
     <!-- Modal แสดง QR Code สำหรับแชร์หน้างาน -->
@@ -354,19 +354,30 @@
           <button id="btn-close-login" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
         </div>
 
-        <form id="login-form" class="space-y-3">
+        <form id="login-form" class="space-y-3" autocomplete="off" novalidate>
           <div>
             <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
-            <input id="login-username" type="text" required placeholder="ค่าเริ่มต้น: admin" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="relative">
+              <input id="login-username" name="rk_portal_u" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" required placeholder="กรอกชื่อผู้ใช้ (ซ่อนข้อความเพื่อความปลอดภัย)" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="btn-toggle-login-user" type="button" title="แสดง/ซ่อนชื่อผู้ใช้ที่พิมพ์" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-sm cursor-pointer">👁️</button>
+            </div>
           </div>
           <div>
             <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
-            <input id="login-password" type="password" required placeholder="ค่าเริ่มต้น: 1234" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="relative">
+              <input id="login-password" name="rk_portal_p" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required placeholder="กรอกรหัสผ่าน" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-sm transition focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="btn-toggle-login-pass" type="button" title="แสดง/ซ่อนรหัสผ่านที่พิมพ์" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 text-sm cursor-pointer">👁️</button>
+            </div>
           </div>
-          <p id="login-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm shadow-sm transition cursor-pointer">
-            🔓 เข้าสู่ระบบ &amp; เปิดหน้าตั้งค่า
-          </button>
+          <p id="login-error-msg" class="hidden text-xs font-semibold rounded-xl px-3 py-2 border"></p>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-check-login" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0">
+              🔍 ตรวจสอบ
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              🔓 เข้าสู่ระบบ
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -413,17 +424,24 @@
 
         <!-- ส่วนตั้งค่าบัญชี Admin (เปลี่ยนชื่อผู้ใช้ / รหัสผ่าน / ออกจากระบบ) -->
         <div class="space-y-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-          <p class="text-xs font-bold text-amber-950">🔑 ตั้งค่าบัญชีผู้ดูแลระบบ (Admin Login)</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-amber-950">🔑 ตั้งค่าบัญชีผู้ดูแลระบบ (เข้ารหัส SHA-256)</p>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label for="settings-admin-username" class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อผู้ใช้ (Username)</label>
-              <input id="settings-admin-username" type="text" minlength="3" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+              <input id="settings-admin-username" type="text" autocomplete="off" placeholder="กรอกชื่อผู้ใช้ใหม่" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
             </div>
             <div>
               <label for="settings-admin-password" class="block text-[11px] font-semibold text-slate-600 mb-1">รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
-              <input id="settings-admin-password" type="password" minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+              <input id="settings-admin-password" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
             </div>
           </div>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none">
+            <input id="toggle-show-settings-password" type="checkbox" class="rounded text-emerald-600" />
+            <span>แสดงรหัสผ่านที่พิมพ์</span>
+          </label>
+          <p id="settings-account-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <button id="btn-modal-logout" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer">🚪 ออกจากระบบ Admin</button>
             <button id="btn-save-admin-account" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">🔑 บันทึกบัญชี Admin</button>
@@ -465,6 +483,7 @@
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzIvBlb7426KdNKRT9P7wkD7s8WrBGu3Ecg_KhiE7tfktDEjSVDJm0jw1nhtjbbC-w/exec';
         const DEFAULT_LOGO_SRC = './โลโก้ ริมกกเกมส์ 2026_v2.jpg';
         const STORAGE_KEY = 'rimkok2026_portal_index_v2';
+        const AUTH_STORAGE_KEY = 'rimkok2026_portal_auth_v1';
         const TBD_TEAM = 'รอผลการแข่งขัน';
 
         const SPORTS_CONFIG = [
@@ -635,8 +654,10 @@
 
         const state = {
           isAdmin: false,
-          adminUsername: 'admin',
-          adminPassword: '1234',
+          adminUsername: '',
+          sessionPassword: '',
+          authHash: '',
+          authSalt: '',
           pendingOpenSettings: false,
           sheetUrl: DEFAULT_SHEET_URL,
           logoSrc: DEFAULT_LOGO_SRC,
@@ -648,6 +669,74 @@
           feedSportFilter: 'all',
           lastSyncTime: '',
           countdown: 60,
+        };
+
+        // ==================== เข้ารหัส SHA-256 สำหรับบัญชี Admin ====================
+        const sha256Hex = (message) => {
+          const utf8Bytes = typeof TextEncoder !== 'undefined'
+            ? new TextEncoder().encode(String(message || ''))
+            : Uint8Array.from(unescape(encodeURIComponent(String(message || ''))).split('').map((c) => c.charCodeAt(0)));
+          const K = [
+            0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+            0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+            0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+            0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+            0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+            0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+            0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+            0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+          ];
+          const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+          const bitLen = utf8Bytes.length * 8;
+          const paddedLen = Math.ceil((utf8Bytes.length + 9) / 64) * 64;
+          const buf = new Uint8Array(paddedLen);
+          buf.set(utf8Bytes);
+          buf[utf8Bytes.length] = 0x80;
+          const view = new DataView(buf.buffer);
+          view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+          view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+          const W = new Uint32Array(64);
+          const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+          for (let offset = 0; offset < paddedLen; offset += 64) {
+            for (let i = 0; i < 16; i++) W[i] = view.getUint32(offset + i * 4, false);
+            for (let i = 16; i < 64; i++) {
+              const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+              const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+              W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+            }
+            let [a, b, c, d, e, f, g, h] = H;
+            for (let i = 0; i < 64; i++) {
+              const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+              const ch = (e & f) ^ (~e & g);
+              const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+              const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+              const maj = (a & b) ^ (a & c) ^ (b & c);
+              const t2 = (S0 + maj) >>> 0;
+              h = g; g = f; f = e; e = (d + t1) >>> 0;
+              d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+            }
+            H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+            H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+          }
+          return H.map((x) => x.toString(16).padStart(8, '0')).join('');
+        };
+
+        const DEFAULT_AUTH_SALT = 'rk26_portal_v2';
+        const generateAuthSalt = () => 'rk26_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        const hashAdminCredentials = (username, password, salt) =>
+          sha256Hex(String(salt || DEFAULT_AUTH_SALT) + '|' + String(username || '').trim() + '|' + String(password || '').trim());
+
+        const ensureDefaultAuthHash = () => {
+          if (!state.authHash) {
+            state.authSalt = state.authSalt || DEFAULT_AUTH_SALT;
+            state.authHash = hashAdminCredentials('admin', '1234', state.authSalt);
+          }
+        };
+
+        const verifyAdminLogin = (username, password) => {
+          ensureDefaultAuthHash();
+          return hashAdminCredentials(username, password, state.authSalt) === state.authHash;
         };
 
         // ==================== ฟังก์ชันพื้นฐาน (Utilities) ====================
@@ -751,12 +840,14 @@
 
         // ==================== Local Cache, Logo & Auth UI ====================
         const saveCache = () => {
+          ensureDefaultAuthHash();
+          const authPayload = JSON.stringify({ authHash: state.authHash, authSalt: state.authSalt });
+          try { localStorage.setItem(AUTH_STORAGE_KEY, authPayload); } catch (_) {}
+          try { sessionStorage.setItem(AUTH_STORAGE_KEY, authPayload); } catch (_) {}
           try {
             localStorage.setItem(
               STORAGE_KEY,
               JSON.stringify({
-                adminUsername: state.adminUsername,
-                adminPassword: state.adminPassword,
                 sheetUrl: state.sheetUrl,
                 logoSrc: state.logoSrc,
                 lastSyncTime: state.lastSyncTime,
@@ -770,11 +861,26 @@
 
         const loadCache = () => {
           try {
+            const rawAuth = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
+            if (rawAuth) {
+              const parsedAuth = JSON.parse(rawAuth);
+              if (parsedAuth.authHash && parsedAuth.authSalt) {
+                state.authHash = String(parsedAuth.authHash);
+                state.authSalt = String(parsedAuth.authSalt);
+              }
+            }
+          } catch (_) {}
+          try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
+            if (!raw) {
+              ensureDefaultAuthHash();
+              return;
+            }
             const parsed = JSON.parse(raw);
-            if (parsed.adminUsername) state.adminUsername = parsed.adminUsername;
-            if (parsed.adminPassword) state.adminPassword = parsed.adminPassword;
+            if (!state.authHash && parsed.adminUsername && parsed.adminPassword) {
+              state.authSalt = DEFAULT_AUTH_SALT;
+              state.authHash = hashAdminCredentials(parsed.adminUsername, parsed.adminPassword, state.authSalt);
+            }
             if (parsed.sheetUrl) state.sheetUrl = parsed.sheetUrl;
             if (parsed.logoSrc) state.logoSrc = parsed.logoSrc;
             if (parsed.lastSyncTime) state.lastSyncTime = parsed.lastSyncTime;
@@ -788,6 +894,7 @@
               state.teamsByName = map;
             }
           } catch (_) {}
+          ensureDefaultAuthHash();
         };
 
         const applyAuthUI = () => {
@@ -796,7 +903,7 @@
           const lockIcon = document.getElementById('settings-btn-lock-icon');
           const logoHover = document.getElementById('portal-logo-hover-label');
           if (adminCtrls) adminCtrls.classList.toggle('hidden', !state.isAdmin);
-          if (adminBadge) adminBadge.textContent = state.adminUsername || 'admin';
+          if (adminBadge) adminBadge.textContent = 'Admin';
           if (lockIcon) lockIcon.textContent = state.isAdmin ? '🔓' : '🔒';
           if (logoHover) logoHover.textContent = state.isAdmin ? '🖼️ เปลี่ยนรูป' : '🔐 ล็อกอินตั้งค่า';
         };
@@ -805,9 +912,9 @@
           const img = document.getElementById('portal-logo-img');
           const fallback = document.getElementById('portal-logo-fallback');
           const qrLogo = document.getElementById('qr-logo-img');
+          const src = (state.logoSrc || DEFAULT_LOGO_SRC).trim();
           if (!img || !fallback) return;
 
-          const src = (state.logoSrc || DEFAULT_LOGO_SRC).trim();
           img.onload = () => {
             img.classList.remove('hidden');
             fallback.classList.add('hidden');
@@ -824,26 +931,23 @@
           img.src = src;
         };
 
-        const updateSyncBadge = (status, text) => {
+        const updateSyncBadge = (statusType, customText) => {
           const badge = document.getElementById('sync-status-badge');
           const timeEl = document.getElementById('sync-last-time');
           if (!badge) return;
-          if (status === 'online') {
+          if (statusType === 'online') {
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-semibold';
-            badge.textContent = text || '🟢 เชื่อมต่อ Google Sheets สดแล้ว (ครบ 10 ชนิดกีฬา)';
-          } else if (status === 'syncing') {
+            badge.textContent = customText || '🟢 ออนไลน์ (Google Sheets)';
+          } else if (statusType === 'syncing') {
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 font-semibold';
-            badge.textContent = text || '🔄 กำลังดึงข้อมูลสดจาก Google Sheets...';
+            badge.textContent = customText || '🔄 กำลังดึงข้อมูลสดจาก Google Sheets...';
           } else {
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 font-semibold';
-            badge.textContent = text || '🟡 แสดงข้อมูลล่าสุดที่เก็บไว้ในเครื่อง';
+            badge.textContent = customText || '🟡 โหมดออฟไลน์ / ข้อมูลล่าสุดในเครื่อง';
           }
-          if (timeEl && state.lastSyncTime) {
-            timeEl.textContent = 'อัปเดตล่าสุด: ' + state.lastSyncTime;
-          }
+          if (timeEl && state.lastSyncTime) timeEl.textContent = 'อัปเดตล่าสุด: ' + state.lastSyncTime;
         };
 
-        // ==================== อ่านข้อมูลสดจาก Google Sheets (Read-Only) ====================
         const parseMetaJson = (row, prefix) => {
           if (!row) return null;
           const rawName = String(row.name || '');
@@ -879,7 +983,7 @@
             };
             script.onerror = () => {
               cleanup();
-              reject(new Error('JSONP error'));
+              reject(new Error('JSONP load error'));
             };
             script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + cbName;
             document.head.appendChild(script);
@@ -1378,49 +1482,52 @@
 
           document.getElementById('btn-refresh-now').addEventListener('click', () => syncFromSheet(true));
 
-          // QR Code & Copy Link
+          const getShareUrl = () => {
+            try {
+              const href = String(window.location && window.location.href ? window.location.href : '');
+              if (href && href.indexOf('http') === 0) return href;
+            } catch (_) {}
+            return 'https://rimkok-games-2026.netlify.app/index.html';
+          };
+
+          document.getElementById('btn-copy-portal-link').addEventListener('click', () => {
+            copyText(getShareUrl(), 'คัดลอกลิงก์หน้าศูนย์รวมกีฬาเรียบร้อยแล้ว');
+          });
+
           document.getElementById('btn-open-qr').addEventListener('click', () => {
-            const currentUrl = isPreviewSandbox() ? 'https://rimkok-games-2026.netlify.app/' : window.location.href;
-            document.getElementById('qr-url-input').value = currentUrl;
-            document.getElementById('qr-code-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(currentUrl);
+            const shareUrl = getShareUrl();
+            const qrInput = document.getElementById('qr-url-input');
+            const qrImg = document.getElementById('qr-code-img');
+            if (qrInput) qrInput.value = shareUrl;
+            if (qrImg) qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(shareUrl);
             document.getElementById('qr-modal').classList.remove('hidden');
           });
           document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('qr-modal').classList.add('hidden'));
-          document.getElementById('btn-copy-qr-url').addEventListener('click', () => copyText(document.getElementById('qr-url-input').value, 'คัดลอกลิงก์ศูนย์รวมกีฬาแล้ว'));
-          document.getElementById('btn-copy-portal-link').addEventListener('click', () => {
-            const currentUrl = isPreviewSandbox() ? 'https://rimkok-games-2026.netlify.app/' : window.location.href;
-            copyText(currentUrl, 'คัดลอกลิงก์หน้าศูนย์รวมกีฬาแล้ว');
+          document.getElementById('qr-modal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'qr-modal') document.getElementById('qr-modal').classList.add('hidden');
+          });
+          document.getElementById('btn-copy-qr-url').addEventListener('click', () => {
+            const qrInput = document.getElementById('qr-url-input');
+            copyText(qrInput ? qrInput.value : getShareUrl(), 'คัดลอกลิงก์ QR Code เรียบร้อยแล้ว');
           });
 
-          // Sport Quick View Modal
-          document.getElementById('btn-close-sport-detail').addEventListener('click', () => document.getElementById('sport-detail-modal').classList.add('hidden'));
-          document.getElementById('sport-detail-modal').addEventListener('click', (e) => {
-            if (e.target && e.target.id === 'sport-detail-modal') document.getElementById('sport-detail-modal').classList.add('hidden');
-          });
-
-          // Medal Filter & Copy LINE
           document.getElementById('medal-sport-filter').addEventListener('change', (e) => {
             state.medalSportFilter = e.target.value;
             renderMedalTable();
           });
+
           document.getElementById('btn-copy-medals-line').addEventListener('click', () => {
             const rows = computeOverallMedals(state.medalSportFilter);
-            const spName = state.medalSportFilter === 'all' ? 'รวมทุกชนิดกีฬา (10 กีฬา)' : getSportConfig(state.medalSportFilter).name;
-            const lines = ['🏅 สรุปเหรียญรางวัล ริมกกเกมส์ 2026', 'หมวด: ' + spName, '--------------------------------'];
-            if (!rows.length) {
-              lines.push('ยังไม่มีผลการแข่งขันรอบชิงชนะเลิศ');
-            } else {
-              rows.forEach((r, i) => {
-                lines.push((i + 1) + '. ' + r.team + ' — 🥇' + r.gold + ' 🥈' + r.silver + ' 🥉' + r.bronze + ' (รวม ' + r.total + ')');
-              });
-            }
-            copyText(lines.join('\n'), 'คัดลอกตารางสรุปเหรียญรางวัลส่ง LINE แล้ว');
+            const spTitle = state.medalSportFilter === 'all' ? 'รวมทุกชนิดกีฬา (10 กีฬา)' : getSportConfig(state.medalSportFilter).name;
+            const lines = ['🏅 สรุปเหรียญรางวัลรวม ริมกกเกมส์ 2026', 'ประเภท: ' + spTitle, '--------------------------------'];
+            if (!rows.length) lines.push('ยังไม่มีผลการแข่งขันรอบชิงชนะเลิศที่จบแล้ว');
+            else rows.forEach((r, i) => lines.push((i + 1) + '. ' + r.team + ' — 🥇' + r.gold + ' 🥈' + r.silver + ' 🥉' + r.bronze + ' (รวม ' + r.total + ')'));
+            copyText(lines.join('\n'), 'คัดลอกตารางเหรียญรางวัลส่ง LINE แล้ว');
           });
 
-          // Feed Tabs & Sport Filter
           document.querySelectorAll('.feed-tab-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-              state.feedTab = btn.getAttribute('data-feed-tab');
+              state.feedTab = btn.getAttribute('data-feed-tab') || 'finished';
               document.querySelectorAll('.feed-tab-btn').forEach((b) => {
                 const active = b.getAttribute('data-feed-tab') === state.feedTab;
                 b.className = 'feed-tab-btn px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ' + (active ? 'font-bold bg-white text-emerald-700 shadow-2xs' : 'font-semibold text-slate-600 hover:text-slate-900');
@@ -1428,22 +1535,95 @@
               renderFeedMatches();
             });
           });
+
           document.getElementById('feed-sport-filter').addEventListener('change', (e) => {
             state.feedSportFilter = e.target.value;
             renderFeedMatches();
           });
 
-          // Settings Modal & Logo Picker (ป้องกันด้วยระบบ Login Admin)
+          document.getElementById('btn-close-sport-detail').addEventListener('click', () => document.getElementById('sport-detail-modal').classList.add('hidden'));
+          document.getElementById('sport-detail-modal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'sport-detail-modal') document.getElementById('sport-detail-modal').classList.add('hidden');
+          });
+
+          // Settings Modal & Logo Picker (ป้องกันด้วยระบบ Login Admin แบบปลอดภัย)
+          const setLoginStatus = (type, msg) => {
+            const box = document.getElementById('login-error-msg');
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const baseInputCls = 'w-full pl-3 pr-10 py-2 rounded-xl border text-sm transition focus:outline-none focus:ring-2 focus:ring-emerald-500 ';
+            if (!box) return;
+            if (!type || type === 'hide') {
+              box.classList.add('hidden');
+              box.textContent = '';
+              if (uEl) uEl.className = baseInputCls + 'border-slate-200';
+              if (pEl) pEl.className = baseInputCls + 'border-slate-200';
+              return;
+            }
+            box.textContent = msg || '';
+            box.classList.remove('hidden');
+            if (type === 'success') {
+              box.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + 'border-emerald-400 bg-emerald-50/30';
+              if (pEl) pEl.className = baseInputCls + 'border-emerald-400 bg-emerald-50/30';
+            } else if (type === 'warning') {
+              box.className = 'text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + (!uEl.value.trim() ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200');
+              if (pEl) pEl.className = baseInputCls + (!pEl.value.trim() ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200');
+            } else {
+              box.className = 'text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2';
+              if (uEl) uEl.className = baseInputCls + 'border-red-400 bg-red-50/30';
+              if (pEl) pEl.className = baseInputCls + 'border-red-400 bg-red-50/30';
+            }
+          };
+
+          const resetLoginModalFields = () => {
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            const btnU = document.getElementById('btn-toggle-login-user');
+            const btnP = document.getElementById('btn-toggle-login-pass');
+            if (uEl) { uEl.value = ''; uEl.type = 'password'; uEl.setAttribute('readonly', 'readonly'); }
+            if (pEl) { pEl.value = ''; pEl.type = 'password'; pEl.setAttribute('readonly', 'readonly'); }
+            if (btnU) btnU.textContent = '👁️';
+            if (btnP) btnP.textContent = '👁️';
+            setLoginStatus('hide');
+          };
+
+          document.getElementById('btn-toggle-login-user').addEventListener('click', () => {
+            const uEl = document.getElementById('login-username');
+            const btn = document.getElementById('btn-toggle-login-user');
+            const show = uEl.type === 'password';
+            uEl.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+          });
+          document.getElementById('btn-toggle-login-pass').addEventListener('click', () => {
+            const pEl = document.getElementById('login-password');
+            const btn = document.getElementById('btn-toggle-login-pass');
+            const show = pEl.type === 'password';
+            pEl.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+          });
+          document.getElementById('login-username').addEventListener('input', () => setLoginStatus('hide'));
+          document.getElementById('login-password').addEventListener('input', () => setLoginStatus('hide'));
+
+          document.getElementById('btn-check-login').addEventListener('click', () => {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            if (!u || !p) {
+              setLoginStatus('warning', '⚠️ กรุณากรอกทั้งชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+              return;
+            }
+            if (verifyAdminLogin(u, p)) {
+              setLoginStatus('success', '✅ ชื่อผู้ใช้และรหัสผ่านถูกต้อง พร้อมกดปุ่ม "เข้าสู่ระบบ" ได้เลย');
+            } else {
+              setLoginStatus('error', '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองกดปุ่ม 👁️ เพื่อตรวจสอบข้อความที่พิมพ์)');
+            }
+          });
+
           const openLoginModal = (openSettingsAfter = false) => {
             state.pendingOpenSettings = openSettingsAfter;
-            const userInput = document.getElementById('login-username');
-            const passInput = document.getElementById('login-password');
-            const errEl = document.getElementById('login-error-msg');
-            if (userInput) userInput.value = state.adminUsername || 'admin';
-            if (passInput) passInput.value = '';
-            if (errEl) errEl.classList.add('hidden');
+            resetLoginModalFields();
             document.getElementById('login-modal').classList.remove('hidden');
-            if (passInput) passInput.focus();
           };
 
           const openSettingsModal = () => {
@@ -1458,13 +1638,19 @@
             }
             const adminUserInput = document.getElementById('settings-admin-username');
             const adminPassInput = document.getElementById('settings-admin-password');
-            if (adminUserInput) adminUserInput.value = state.adminUsername || 'admin';
-            if (adminPassInput) adminPassInput.value = '';
+            const showPassCb = document.getElementById('toggle-show-settings-password');
+            const accErrEl = document.getElementById('settings-account-error-msg');
+            if (adminUserInput) adminUserInput.value = state.adminUsername || '';
+            if (adminPassInput) { adminPassInput.value = ''; adminPassInput.type = 'password'; }
+            if (showPassCb) showPassCb.checked = false;
+            if (accErrEl) accErrEl.classList.add('hidden');
             document.getElementById('settings-modal').classList.remove('hidden');
           };
 
           const handleLogout = () => {
             state.isAdmin = false;
+            state.adminUsername = '';
+            state.sessionPassword = '';
             document.getElementById('settings-modal').classList.add('hidden');
             applyAuthUI();
             showToast('ออกจากระบบ Admin แล้ว (ล็อกเมนูตั้งค่าเรียบร้อย)', 'info');
@@ -1476,24 +1662,39 @@
           document.getElementById('btn-portal-logout').addEventListener('click', handleLogout);
           document.getElementById('btn-modal-logout').addEventListener('click', handleLogout);
 
+          const toggleSettingsPass = document.getElementById('toggle-show-settings-password');
+          if (toggleSettingsPass) {
+            toggleSettingsPass.addEventListener('change', (e) => {
+              const pEl = document.getElementById('settings-admin-password');
+              if (pEl) pEl.type = e.target.checked ? 'text' : 'password';
+            });
+          }
+
           document.getElementById('btn-close-login').addEventListener('click', () => {
             state.pendingOpenSettings = false;
+            resetLoginModalFields();
             document.getElementById('login-modal').classList.add('hidden');
           });
           document.getElementById('login-modal').addEventListener('click', (e) => {
             if (e.target && e.target.id === 'login-modal') {
               state.pendingOpenSettings = false;
+              resetLoginModalFields();
               document.getElementById('login-modal').classList.add('hidden');
             }
           });
           document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const u = document.getElementById('login-username').value.trim();
-            const p = document.getElementById('login-password').value;
-            const errEl = document.getElementById('login-error-msg');
-            if (u === state.adminUsername && p === state.adminPassword) {
+            const p = document.getElementById('login-password').value.trim();
+            if (!u || !p) {
+              setLoginStatus('warning', '⚠️ กรุณากรอกทั้งชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน');
+              return;
+            }
+            if (verifyAdminLogin(u, p)) {
               state.isAdmin = true;
-              if (errEl) errEl.classList.add('hidden');
+              state.adminUsername = u;
+              state.sessionPassword = p;
+              resetLoginModalFields();
               document.getElementById('login-modal').classList.add('hidden');
               applyAuthUI();
               showToast('เข้าสู่ระบบ Admin สำเร็จ', 'success');
@@ -1502,33 +1703,39 @@
                 openSettingsModal();
               }
             } else {
-              if (errEl) {
-                errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
-                errEl.classList.remove('hidden');
-              }
+              setLoginStatus('error', '❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองกดปุ่ม 👁️ เพื่อตรวจสอบข้อความที่พิมพ์)');
+              showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
             }
           });
 
           document.getElementById('btn-save-admin-account').addEventListener('click', () => {
             if (!state.isAdmin) return;
             const newUser = document.getElementById('settings-admin-username').value.trim();
-            const newPass = document.getElementById('settings-admin-password').value;
-            if (newUser.length < 3) {
-              showToast('ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร', 'warning');
+            const newPass = document.getElementById('settings-admin-password').value.trim();
+            const accErrEl = document.getElementById('settings-account-error-msg');
+            const showErr = (msg) => {
+              if (accErrEl) { accErrEl.textContent = msg; accErrEl.classList.remove('hidden'); }
+              showToast(msg, 'warning');
+            };
+            if (!newUser) {
+              showErr('กรุณากรอกชื่อผู้ใช้ (Username)');
               return;
             }
-            state.adminUsername = newUser;
-            if (newPass) {
-              if (newPass.length < 4) {
-                showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'warning');
-                return;
-              }
-              state.adminPassword = newPass;
+            const effectivePass = newPass || state.sessionPassword;
+            if (!effectivePass) {
+              showErr('กรุณากรอกรหัสผ่านใหม่ด้วย');
+              return;
             }
+            if (accErrEl) accErrEl.classList.add('hidden');
+            const newSalt = generateAuthSalt();
+            state.adminUsername = newUser;
+            state.sessionPassword = effectivePass;
+            state.authSalt = newSalt;
+            state.authHash = hashAdminCredentials(newUser, effectivePass, newSalt);
             document.getElementById('settings-admin-password').value = '';
             saveCache();
             applyAuthUI();
-            showToast(newPass ? 'อัปเดตชื่อผู้ใช้และรหัสผ่าน Admin เรียบร้อยแล้ว' : 'เปลี่ยนชื่อผู้ใช้ Admin เป็น "' + newUser + '" แล้ว', 'success');
+            showToast('เข้ารหัสและบันทึกบัญชี Admin เรียบร้อยแล้ว', 'success');
           });
 
           document.getElementById('logo-file-input').addEventListener('change', (e) => {
