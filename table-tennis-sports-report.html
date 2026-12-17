@@ -2705,6 +2705,74 @@
             const payload = { name, shortName: document.getElementById('team-shortname-input').value.trim(), division: makeDivisionKey(document.getElementById('team-age-select').value, document.getElementById('team-event-select').value), group: document.getElementById('team-group-select').value === 'B' ? 'B' : 'A', color: document.getElementById('team-color-input').value || TEAM_COLORS[0] };
             if (editId) { const idx = state.data.teams.findIndex((t) => t.id === editId); if (idx !== -1) state.data.teams[idx] = Object.assign({}, state.data.teams[idx], payload); }
             else state.data.teams.push(Object.assign({ id: 'ttteam-' + Date.now() }, payload));
+            resetTeamForm();
+            saveLocal();
+            renderTeamsModalList();
+            renderAll();
+            const res = await pushToSheet();
+            showToast(res.ok ? 'บันทึกข้อมูลทีมเทเบิลเทนนิสและซิงค์ Sheets แล้ว' : 'บันทึกในเครื่องแล้ว', res.ok ? 'success' : 'warning');
+          });
+
+          document.getElementById('btn-open-leagues').addEventListener('click', () => {
+            resetLeagueForm();
+            renderLeaguesModalList();
+            document.getElementById('leagues-modal').classList.remove('hidden');
+          });
+          document.getElementById('btn-close-leagues').addEventListener('click', () => document.getElementById('leagues-modal').classList.add('hidden'));
+          document.getElementById('league-cancel-edit-btn').addEventListener('click', resetLeagueForm);
+          document.getElementById('league-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('league-name-input').value.trim();
+            if (!newName) return;
+            const editIdx = Number(document.getElementById('league-edit-index').value);
+            if (!Number.isNaN(editIdx) && editIdx >= 0 && state.data.leagues[editIdx]) {
+              const oldName = state.data.leagues[editIdx];
+              state.data.leagues[editIdx] = newName;
+              state.data.matches.forEach((m) => { if (m.league === oldName) m.league = newName; });
+            } else if (state.data.leagues.indexOf(newName) === -1) {
+              state.data.leagues.push(newName);
+            }
+            resetLeagueForm();
+            saveLocal();
+            renderLeaguesModalList();
+            renderAll();
+            const res = await pushToSheet({ leagueAction: 'save' });
+            showToast(res.ok ? 'บันทึกรายการแข่งขันและซิงค์ Sheets แล้ว' : 'บันทึกรายการในเครื่องแล้ว', res.ok ? 'success' : 'warning');
+          });
+
+          document.getElementById('btn-open-sheets').addEventListener('click', () => {
+            document.getElementById('sheet-url-input').value = state.sheetUrl || DEFAULT_SHEET_URL;
+            document.getElementById('sheet-diagnostic-text').textContent = state.lastSyncError
+              ? 'สถานะล่าสุด: ' + state.lastSyncError
+              : 'เชื่อมต่อ Google Sheets (sportId: tabletennis) • อัปเดตล่าสุด: ' + (state.lastSyncTime || 'ยังไม่ได้ซิงค์');
+            document.getElementById('sheets-modal').classList.remove('hidden');
+          });
+          document.getElementById('btn-close-sheets').addEventListener('click', () => document.getElementById('sheets-modal').classList.add('hidden'));
+          document.getElementById('btn-reset-default-sheet').addEventListener('click', () => {
+            document.getElementById('sheet-url-input').value = DEFAULT_SHEET_URL;
+          });
+          document.getElementById('btn-test-sheet-conn').addEventListener('click', async () => {
+            const url = document.getElementById('sheet-url-input').value.trim();
+            const diag = document.getElementById('sheet-diagnostic-text');
+            if (!url) { diag.textContent = 'กรุณากรอก URL ของ Google Apps Script'; return; }
+            diag.textContent = 'กำลังทดสอบการเชื่อมต่อ...';
+            try {
+              const json = await fetchSheetReadJson(url);
+              const payload = (json && json.data ? json.data : json) || {};
+              const allM = Array.isArray(payload.matches) ? payload.matches : [];
+              const tCount = allM.filter((m) => m && m.sportId === SPORT_ID).length;
+              diag.textContent = '✅ เชื่อมต่อสำเร็จ! พบข้อมูลเทเบิลเทนนิส ' + tCount + ' คู่ (และรักษาข้อมูลกีฬาอื่นไว้ ' + (allM.length - tCount) + ' คู่)';
+            } catch (err) {
+              diag.textContent = '❌ เชื่อมต่อไม่สำเร็จ: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ');
+            }
+          });
+          document.getElementById('btn-save-sheet-url').addEventListener('click', async () => {
+            state.sheetUrl = document.getElementById('sheet-url-input').value.trim() || DEFAULT_SHEET_URL;
+            saveLocal();
+            document.getElementById('sheets-modal').classList.add('hidden');
+            await syncFromSheet(true);
+          });
+
           document.getElementById('btn-open-password').addEventListener('click', () => {
             document.getElementById('new-admin-username').value = state.adminUsername || '';
             document.getElementById('new-admin-password').value = '';
