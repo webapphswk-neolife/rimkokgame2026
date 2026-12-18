@@ -803,20 +803,38 @@
         <form id="team-form" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
           <input type="hidden" id="team-edit-id" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <div class="sm:col-span-6">
+            <div class="sm:col-span-8">
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อโรงเรียน / ทีม</label>
               <input id="team-name-input" type="text" required placeholder="เช่น โรงเรียนเทศบาล 6 นครเชียงราย" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-4">
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อย่อ</label>
               <input id="team-shortname-input" type="text" maxlength="12" placeholder="ท.6" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">รุ่น</label>
-              <select id="team-division-select" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                <option value="รุ่นไม่จำกัดอายุ ชาย">ไม่จำกัด ชาย</option>
-                <option value="รุ่นไม่จำกัดอายุ หญิง">ไม่จำกัด หญิง</option>
-              </select>
+          </div>
+
+          <!-- เลือกได้หลายรุ่น และหลายประเภท ในครั้งเดียวต่อ 1 ทีม -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-700">🏅 เลือกรุ่น (เลือกได้หลายรุ่น)</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button type="button" id="btn-team-div-all" class="px-1.5 py-0.5 rounded bg-lime-50 hover:bg-lime-100 text-lime-900 font-semibold cursor-pointer">ทั้งหมด</button>
+                  <button type="button" id="btn-team-div-clear" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">ล้าง</button>
+                </div>
+              </div>
+              <div id="team-div-checkboxes" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-700">⛳ เลือกประเภท (เลือกได้หลายประเภท)</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button type="button" id="btn-team-type-all" class="px-1.5 py-0.5 rounded bg-lime-50 hover:bg-lime-100 text-lime-900 font-semibold cursor-pointer">ทั้งหมด</button>
+                  <button type="button" id="btn-team-type-clear" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">ล้าง</button>
+                </div>
+              </div>
+              <div id="team-type-checkboxes" class="grid grid-cols-2 gap-1.5"></div>
             </div>
           </div>
 
@@ -830,9 +848,10 @@
 
             <div class="flex items-center justify-end gap-2 shrink-0">
               <button id="team-cancel-edit-btn" type="button" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-100 cursor-pointer">ยกเลิกแก้ไข</button>
-              <button id="team-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-lime-700 hover:bg-lime-800 text-white text-xs font-bold shadow-xs cursor-pointer">+ เพิ่มทีม</button>
+              <button id="team-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-lime-700 hover:bg-lime-800 text-white text-xs font-bold shadow-xs cursor-pointer">+ บันทึกทีม</button>
             </div>
           </div>
+          <p id="team-selection-summary" class="text-[11px] text-lime-800 font-medium"></p>
         </form>
 
         <div id="teams-list-container" class="max-h-80 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 p-0.5"></div>
@@ -960,6 +979,11 @@
         const AUTH_META_PREFIX = '__WB_AUTH_META__:';
 
         const DIVISIONS = ['รุ่นไม่จำกัดอายุ ชาย', 'รุ่นไม่จำกัดอายุ หญิง'];
+        const WB_EVENT_TYPES = [
+          { id: 'STROKE', label: '🏌️ STROKE (36 เกท)' },
+          { id: 'FAIRWAY บุคคล', label: '👤 FAIRWAY บุคคล' },
+          { id: 'FAIRWAY ทีม', label: '👥 FAIRWAY ทีม' },
+        ];
         const TEAM_COLORS = [
           '#4d7c0f', '#15803d', '#b45309', '#0f766e', '#0284c7', '#2563eb',
           '#4f46e5', '#7c3aed', '#db2777', '#dc2626', '#d97706', '#334155',
@@ -1958,25 +1982,79 @@
           preview.style.backgroundColor = colorInput.value || TEAM_COLORS[0];
         }
 
+        function populateTeamCheckboxes() {
+          const divBox = document.getElementById('team-div-checkboxes');
+          if (divBox && !divBox.innerHTML) {
+            divBox.innerHTML = DIVISIONS.map((d, idx) =>
+              '<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-lime-50/70 text-[11px] font-medium text-slate-700 cursor-pointer select-none">' +
+              '<input type="checkbox" class="team-div-checkbox rounded text-lime-700" value="' + escapeHtml(d) + '"' + (idx === 0 ? ' checked' : '') + ' />' +
+              '<span class="truncate">' + escapeHtml(d.replace('รุ่น', '')) + '</span></label>'
+            ).join('');
+            divBox.querySelectorAll('.team-div-checkbox').forEach((cb) => cb.addEventListener('change', updateTeamSelectionSummary));
+          }
+
+          const typeBox = document.getElementById('team-type-checkboxes');
+          if (typeBox && !typeBox.innerHTML) {
+            typeBox.innerHTML = WB_EVENT_TYPES.map((ev, idx) =>
+              '<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-lime-50/70 text-[11px] font-medium text-slate-700 cursor-pointer select-none">' +
+              '<input type="checkbox" class="team-type-checkbox rounded text-lime-700" value="' + escapeHtml(ev.id) + '"' + (idx === 0 ? ' checked' : '') + ' />' +
+              '<span class="truncate">' + escapeHtml(ev.label) + '</span></label>'
+            ).join('');
+            typeBox.querySelectorAll('.team-type-checkbox').forEach((cb) => cb.addEventListener('change', updateTeamSelectionSummary));
+          }
+        }
+
+        function getSelectedTeamDivs() {
+          return Array.from(document.querySelectorAll('.team-div-checkbox:checked')).map((cb) => cb.value);
+        }
+
+        function getSelectedTeamTypes() {
+          return Array.from(document.querySelectorAll('.team-type-checkbox:checked')).map((cb) => cb.value);
+        }
+
+        function setSelectedTeamChecks(divs, types) {
+          const divSet = new Set(Array.isArray(divs) ? divs : []);
+          const typeSet = new Set(Array.isArray(types) ? types : []);
+          document.querySelectorAll('.team-div-checkbox').forEach((cb) => { cb.checked = divSet.has(cb.value); });
+          document.querySelectorAll('.team-type-checkbox').forEach((cb) => { cb.checked = typeSet.has(cb.value); });
+          updateTeamSelectionSummary();
+        }
+
+        function updateTeamSelectionSummary() {
+          const el = document.getElementById('team-selection-summary');
+          if (!el) return;
+          const divs = getSelectedTeamDivs();
+          const types = getSelectedTeamTypes();
+          const total = divs.length * types.length;
+          if (!total) {
+            el.textContent = '⚠️ กรุณาเลือกอย่างน้อย 1 รุ่น และ 1 ประเภท';
+            el.className = 'text-[11px] text-rose-600 font-semibold';
+          } else {
+            el.textContent = '✨ จะบันทึกทั้งหมด ' + total + ' รายการ (' + divs.length + ' รุ่น × ' + types.length + ' ประเภท) ในครั้งเดียว';
+            el.className = 'text-[11px] text-lime-800 font-medium';
+          }
+        }
+
         function resetTeamForm() {
+          populateTeamCheckboxes();
           const editIdEl = document.getElementById('team-edit-id');
           const nameEl = document.getElementById('team-name-input');
           const shortEl = document.getElementById('team-shortname-input');
-          const divEl = document.getElementById('team-division-select');
           const colorEl = document.getElementById('team-color-input');
           const submitBtn = document.getElementById('team-submit-btn');
           const cancelBtn = document.getElementById('team-cancel-edit-btn');
           if (editIdEl) editIdEl.value = '';
           if (nameEl) nameEl.value = '';
           if (shortEl) shortEl.value = '';
-          if (divEl) divEl.value = DIVISIONS[0];
           if (colorEl) colorEl.value = TEAM_COLORS[state.data.teams.length % TEAM_COLORS.length];
-          if (submitBtn) submitBtn.textContent = '+ เพิ่มทีม';
+          if (submitBtn) submitBtn.textContent = '+ บันทึกทีม';
           if (cancelBtn) cancelBtn.classList.add('hidden');
+          setSelectedTeamChecks([DIVISIONS[0]], [WB_EVENT_TYPES[0].id]);
           updateTeamPreviewBadge();
         }
 
         function renderTeamsModalList() {
+          populateTeamCheckboxes();
           const swatchBox = document.getElementById('team-color-swatches');
           if (swatchBox && !swatchBox.innerHTML) {
             swatchBox.innerHTML = TEAM_COLORS.slice(0, 10)
@@ -2010,7 +2088,9 @@
                 '<div class="flex items-start gap-2.5">' +
                 '<div class="w-11 h-11 rounded-xl text-white font-extrabold text-xs flex items-center justify-center text-center leading-tight px-1 shrink-0" style="background-color:' + escapeHtml(color) + ';">' + escapeHtml(shortLabel) + '</div>' +
                 '<div class="min-w-0 flex-1"><p class="font-bold text-slate-900 text-sm leading-snug break-words">' + escapeHtml(t.name) + '</p>' +
-                '<p class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(t.division || DIVISIONS[0]) + '</p></div></div>' +
+                '<div class="flex flex-wrap items-center gap-1 mt-1"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">' + escapeHtml(t.division || DIVISIONS[0]) + '</span>' +
+                (t.eventType ? '<span class="px-2 py-0.5 rounded-md bg-lime-50 text-lime-800 border border-lime-200 text-[10px] font-bold">' + escapeHtml(t.eventType) + '</span>' : '') +
+                '</div></div></div>' +
                 '<div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">' +
                 '<button type="button" data-edit-team="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 cursor-pointer">✏️ แก้ไข</button>' +
                 '<button type="button" data-del-team="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100 cursor-pointer">🗑️ ลบ</button>' +
@@ -2026,7 +2106,7 @@
               document.getElementById('team-edit-id').value = target.id;
               document.getElementById('team-name-input').value = target.name || '';
               document.getElementById('team-shortname-input').value = target.shortName || '';
-              document.getElementById('team-division-select').value = target.division || DIVISIONS[0];
+              setSelectedTeamChecks([target.division || DIVISIONS[0]], [target.eventType || WB_EVENT_TYPES[0].id]);
               document.getElementById('team-color-input').value = target.color || TEAM_COLORS[0];
               document.getElementById('team-submit-btn').textContent = 'บันทึกการแก้ไข';
               document.getElementById('team-cancel-edit-btn').classList.remove('hidden');
@@ -2446,6 +2526,8 @@
           const onFsChange = () => updateFullscreenButtonUI(Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement));
           document.addEventListener('fullscreenchange', onFsChange);
           document.addEventListener('webkitfullscreenchange', onFsChange);
+          window.addEventListener('online', () => { updateSyncBadge('syncing', '🔄 กลับมาออนไลน์แล้ว กำลังซิงค์...'); syncFromSheet(false); });
+          window.addEventListener('offline', () => updateSyncBadge('offline', '🟡 โหมดออฟไลน์ (ใช้งานข้อมูลในเครื่องได้ตามปกติ)'));
 
           on('btn-confirm-cancel', 'click', () => { const cm = document.getElementById('confirm-modal'); if (cm) cm.classList.add('hidden'); state.confirmCallback = null; });
           on('btn-confirm-ok', 'click', () => { const cm = document.getElementById('confirm-modal'); if (cm) cm.classList.add('hidden'); if (typeof state.confirmCallback === 'function') state.confirmCallback(); state.confirmCallback = null; });
@@ -2706,6 +2788,10 @@
 
           on('btn-open-teams', 'click', () => { resetTeamForm(); renderTeamsModalList(); document.getElementById('teams-modal').classList.remove('hidden'); });
           on('btn-close-teams', 'click', () => document.getElementById('teams-modal').classList.add('hidden'));
+          on('btn-team-div-all', 'click', () => setSelectedTeamChecks(DIVISIONS, getSelectedTeamTypes()));
+          on('btn-team-div-clear', 'click', () => setSelectedTeamChecks([], getSelectedTeamTypes()));
+          on('btn-team-type-all', 'click', () => setSelectedTeamChecks(getSelectedTeamDivs(), WB_EVENT_TYPES.map((ev) => ev.id)));
+          on('btn-team-type-clear', 'click', () => setSelectedTeamChecks(getSelectedTeamDivs(), []));
           on('team-name-input', 'input', updateTeamPreviewBadge);
           on('team-shortname-input', 'input', updateTeamPreviewBadge);
           on('team-color-input', 'input', updateTeamPreviewBadge);
@@ -2715,24 +2801,64 @@
             const editId = document.getElementById('team-edit-id').value;
             const name = document.getElementById('team-name-input').value.trim();
             if (!name) return;
-            const payload = {
-              name,
-              shortName: document.getElementById('team-shortname-input').value.trim(),
-              division: document.getElementById('team-division-select').value || DIVISIONS[0],
-              color: document.getElementById('team-color-input').value || TEAM_COLORS[0],
-            };
+            const divs = getSelectedTeamDivs();
+            const types = getSelectedTeamTypes();
+            if (!divs.length || !types.length) {
+              showToast('กรุณาเลือกอย่างน้อย 1 รุ่น และ 1 ประเภท', 'warning');
+              return;
+            }
+            const shortName = document.getElementById('team-shortname-input').value.trim();
+            const color = document.getElementById('team-color-input').value || TEAM_COLORS[0];
+
+            const combos = [];
+            divs.forEach((d) => {
+              types.forEach((tp) => combos.push({ division: d, eventType: tp }));
+            });
+
+            let addedCount = 0;
+            let updatedCount = 0;
             if (editId) {
               const idx = state.data.teams.findIndex((t) => t.id === editId);
-              if (idx !== -1) state.data.teams[idx] = Object.assign({}, state.data.teams[idx], payload);
+              if (idx !== -1) {
+                state.data.teams[idx] = Object.assign({}, state.data.teams[idx], {
+                  name,
+                  shortName,
+                  division: combos[0].division,
+                  eventType: combos[0].eventType,
+                  color,
+                });
+                updatedCount += 1;
+              }
+              combos.slice(1).forEach((combo, i) => {
+                const existIdx = state.data.teams.findIndex((t) => !isWbMetaTeam(t) && t.name === name && t.division === combo.division && (t.eventType || '') === combo.eventType);
+                if (existIdx !== -1) {
+                  state.data.teams[existIdx] = Object.assign({}, state.data.teams[existIdx], { shortName, color });
+                  updatedCount += 1;
+                } else {
+                  state.data.teams.push({ id: 'wbteam-' + Date.now() + '-' + i, name, shortName, division: combo.division, eventType: combo.eventType, color });
+                  addedCount += 1;
+                }
+              });
             } else {
-              state.data.teams.push(Object.assign({ id: 'wbteam-' + Date.now() }, payload));
+              combos.forEach((combo, i) => {
+                const existIdx = state.data.teams.findIndex((t) => !isWbMetaTeam(t) && t.name === name && t.division === combo.division && (t.eventType || '') === combo.eventType);
+                if (existIdx !== -1) {
+                  state.data.teams[existIdx] = Object.assign({}, state.data.teams[existIdx], { shortName, color });
+                  updatedCount += 1;
+                } else {
+                  state.data.teams.push({ id: 'wbteam-' + Date.now() + '-' + i, name, shortName, division: combo.division, eventType: combo.eventType, color });
+                  addedCount += 1;
+                }
+              });
             }
+
             resetTeamForm();
             saveLocal();
             renderTeamsModalList();
             renderAll();
             const res = await pushToSheet();
-            showToast(res.ok ? 'บันทึกข้อมูลทีมวู้ดบอลและซิงค์ Sheets แล้ว' : 'บันทึกในเครื่องแล้ว', res.ok ? 'success' : 'warning');
+            const summaryTxt = 'เพิ่ม ' + addedCount + ' รายการ' + (updatedCount ? ' / อัปเดต ' + updatedCount + ' รายการ' : '');
+            showToast(res.ok ? 'บันทึกทีมวู้ดบอล (' + summaryTxt + ') และซิงค์ Sheets แล้ว' : 'บันทึกทีมวู้ดบอลในเครื่องแล้ว (' + summaryTxt + ')', res.ok ? 'success' : 'warning');
           });
 
           // จัดการรายการ/ลีก
@@ -2861,7 +2987,7 @@
             document.getElementById('password-modal').classList.add('hidden');
             showToast(res && res.ok ? 'เข้ารหัสและบันทึกบัญชี Admin ขึ้น Google Sheets แล้ว' : 'เข้ารหัสและบันทึกบัญชี Admin ในเครื่องแล้ว', 'success');
           });
-        }
+        };
 
         const initApp = () => {
           try {

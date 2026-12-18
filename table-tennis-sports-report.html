@@ -646,28 +646,45 @@
         <form id="team-form" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
           <input type="hidden" id="team-edit-id" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-7">
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อนักกีฬา / โรงเรียน</label>
               <input id="team-name-input" type="text" required placeholder="เช่น ด.ช.กิตติ (โรงเรียน ท.6)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-3">
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อย่อ</label>
               <input id="team-shortname-input" type="text" maxlength="10" placeholder="ท.6" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">รุ่นอายุ</label>
-              <select id="team-age-select" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ประเภท</label>
-              <select id="team-event-select" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white"></select>
-            </div>
-            <div class="sm:col-span-1">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">สาย</label>
-              <select id="team-group-select" class="w-full px-1.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                <option value="A">A</option>
-                <option value="B">B</option>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">สายเริ่มต้น</label>
+              <select id="team-group-select" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
+                <option value="A">สาย A</option>
+                <option value="B">สาย B</option>
               </select>
+            </div>
+          </div>
+
+          <!-- เลือกได้หลายรุ่นอายุ และหลายประเภท ในครั้งเดียวต่อ 1 ทีม -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-700">🏅 เลือกรุ่นอายุ (เลือกได้หลายรุ่น)</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button type="button" id="btn-team-age-all" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-900 font-semibold cursor-pointer">ทั้งหมด</button>
+                  <button type="button" id="btn-team-age-clear" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">ล้าง</button>
+                </div>
+              </div>
+              <div id="team-age-checkboxes" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-700">🏓 เลือกประเภท (เลือกได้หลายประเภท)</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button type="button" id="btn-team-event-all" class="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold cursor-pointer">ทั้งหมด</button>
+                  <button type="button" id="btn-team-event-clear" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">ล้าง</button>
+                </div>
+              </div>
+              <div id="team-event-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
             </div>
           </div>
 
@@ -681,9 +698,10 @@
 
             <div class="flex items-center justify-end gap-2 shrink-0">
               <button id="team-cancel-edit-btn" type="button" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-100 cursor-pointer">ยกเลิกแก้ไข</button>
-              <button id="team-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs cursor-pointer">+ เพิ่มรายชื่อ</button>
+              <button id="team-submit-btn" type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs cursor-pointer">+ บันทึกรายชื่อ</button>
             </div>
           </div>
+          <p id="team-selection-summary" class="text-[11px] text-rose-800 font-medium"></p>
         </form>
 
         <div id="teams-list-container" class="max-h-80 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 p-0.5"></div>
@@ -1856,88 +1874,80 @@
           };
           fill('match-age-group', AGE_GROUPS);
           fill('match-event-type', EVENT_TYPES);
-          fill('team-age-select', AGE_GROUPS);
-          fill('team-event-select', EVENT_TYPES);
           fill('standings-age-filter', AGE_GROUPS);
           fill('standings-event-filter', EVENT_TYPES);
           fill('bracket-age-filter', AGE_GROUPS);
           fill('bracket-event-filter', EVENT_TYPES);
+          populateTeamCheckboxes();
         }
 
-        function renderDatalists() {
-          const teamListEl = document.getElementById('team-options');
-          if (!teamListEl) return;
-          const names = Array.from(new Set([TBD_TEAM].concat(state.data.teams.filter((t) => !isTtMetaTeam(t)).map((t) => t.name)).concat(state.data.matches.flatMap((m) => [m.homeTeam, m.awayTeam])).filter(Boolean)));
-          teamListEl.innerHTML = names.map((nm) => '<option value="' + escapeHtml(nm) + '"></option>').join('');
-        }
-
-        function readSetsFromModal() {
-          return [
-            [document.getElementById('g1-home').value, document.getElementById('g1-away').value],
-            [document.getElementById('g2-home').value, document.getElementById('g2-away').value],
-            [document.getElementById('g3-home').value, document.getElementById('g3-away').value],
-            [document.getElementById('g4-home').value, document.getElementById('g4-away').value],
-            [document.getElementById('g5-home').value, document.getElementById('g5-away').value],
-          ];
-        }
-
-        function updateModalBo5Preview() {
-          const ev = evaluateBo5Games(readSetsFromModal(), document.getElementById('match-home-attendance').value, document.getElementById('match-away-attendance').value, 0, 0);
-          document.getElementById('tt-live-summary').textContent = 'ผลเกม ' + ev.homeGames + ' : ' + ev.awayGames;
-          document.getElementById('tt-points-hint').textContent = ev.label;
-        }
-
-        function openMatchModal(matchId) {
-          if (!state.isAdmin) return;
-          renderDatalists();
-          const m = matchId ? state.data.matches.find((item) => item.id === matchId) : null;
-          const { ageGroup, eventType } = m ? splitDivisionKey(m.division) : { ageGroup: state.selectedAge !== 'all' ? state.selectedAge : AGE_GROUPS[0].id, eventType: state.selectedEvent !== 'all' ? state.selectedEvent : EVENT_TYPES[0].id };
-          document.getElementById('match-id').value = m ? m.id : '';
-          document.getElementById('match-date').value = m ? m.date : state.selectedDate === 'all' ? getTodayStr() : state.selectedDate;
-          document.getElementById('match-time').value = m ? m.time : '09:00';
-          document.getElementById('match-number').value = m && m.matchNo ? m.matchNo : getNextFreeMatchNo();
-          document.getElementById('match-age-group').value = ageGroup;
-          document.getElementById('match-event-type').value = eventType;
-          document.getElementById('match-group').value = m ? normalizeGroup(m.group) : 'A';
-          document.getElementById('match-status').value = m ? m.status || 'upcoming' : 'upcoming';
-          document.getElementById('match-home-team').value = m ? m.homeTeam || '' : '';
-          document.getElementById('match-away-team').value = m ? m.awayTeam || '' : '';
-          document.getElementById('match-home-attendance').value = m && m.homeAttendance === 'forfeit' ? 'forfeit' : 'played';
-          document.getElementById('match-away-attendance').value = m && m.awayAttendance === 'forfeit' ? 'forfeit' : 'played';
-
-          const sets = m && Array.isArray(m.sets) ? m.sets : [];
-          for (let i = 1; i <= 5; i++) {
-            document.getElementById('g' + i + '-home').value = sets[i - 1] ? sets[i - 1][0] : '';
-            document.getElementById('g' + i + '-away').value = sets[i - 1] ? sets[i - 1][1] : '';
+        function populateTeamCheckboxes() {
+          const ageBox = document.getElementById('team-age-checkboxes');
+          if (ageBox && !ageBox.innerHTML) {
+            ageBox.innerHTML = AGE_GROUPS.map((a, idx) =>
+              '<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rose-50/70 text-[11px] font-medium text-slate-700 cursor-pointer select-none">' +
+              '<input type="checkbox" class="team-age-checkbox rounded text-rose-600" value="' + escapeHtml(a.id) + '"' + (idx === 0 ? ' checked' : '') + ' />' +
+              '<span class="truncate">' + a.icon + ' ' + escapeHtml(a.shortName) + '</span></label>'
+            ).join('');
+            ageBox.querySelectorAll('.team-age-checkbox').forEach((cb) => cb.addEventListener('change', updateTeamSelectionSummary));
           }
-          document.getElementById('match-notes').value = m ? m.notes || '' : '';
-          document.getElementById('match-modal-title').textContent = m ? '✏️ แก้ไขข้อมูลและบันทึกคะแนน 5 เกม' : '🏓 เพิ่มคู่แข่งขันเทเบิลเทนนิสใหม่';
-          updateModalBo5Preview();
-          document.getElementById('match-modal').classList.remove('hidden');
+
+          const evBox = document.getElementById('team-event-checkboxes');
+          if (evBox && !evBox.innerHTML) {
+            evBox.innerHTML = EVENT_TYPES.map((ev, idx) =>
+              '<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50/70 text-[11px] font-medium text-slate-700 cursor-pointer select-none">' +
+              '<input type="checkbox" class="team-event-checkbox rounded text-blue-600" value="' + escapeHtml(ev.id) + '"' + (idx === 0 ? ' checked' : '') + ' />' +
+              '<span class="truncate">' + ev.icon + ' ' + escapeHtml(ev.shortName) + '</span></label>'
+            ).join('');
+            evBox.querySelectorAll('.team-event-checkbox').forEach((cb) => cb.addEventListener('change', updateTeamSelectionSummary));
+          }
         }
 
-        function updateTeamPreviewBadge() {
-          const preview = document.getElementById('team-badge-preview');
-          const s = document.getElementById('team-shortname-input').value.trim();
-          const n = document.getElementById('team-name-input').value.trim();
-          preview.textContent = s || (n.slice(0, 4) || 'TT');
-          preview.style.backgroundColor = document.getElementById('team-color-input').value || TEAM_COLORS[0];
+        function getSelectedTeamAges() {
+          return Array.from(document.querySelectorAll('.team-age-checkbox:checked')).map((cb) => cb.value);
         }
 
+        function getSelectedTeamEvents() {
+          return Array.from(document.querySelectorAll('.team-event-checkbox:checked')).map((cb) => cb.value);
+        }
+
+        function setSelectedTeamChecks(ages, events) {
+          const ageSet = new Set(Array.isArray(ages) ? ages : []);
+          const evSet = new Set(Array.isArray(events) ? events : []);
+          document.querySelectorAll('.team-age-checkbox').forEach((cb) => { cb.checked = ageSet.has(cb.value); });
+          document.querySelectorAll('.team-event-checkbox').forEach((cb) => { cb.checked = evSet.has(cb.value); });
+          updateTeamSelectionSummary();
+        }
+
+        function updateTeamSelectionSummary() {
+          const el = document.getElementById('team-selection-summary');
+          if (!el) return;
+          const ages = getSelectedTeamAges();
+          const evs = getSelectedTeamEvents();
+          const total = ages.length * evs.length;
+          if (!total) {
+            el.textContent = '⚠️ กรุณาเลือกอย่างน้อย 1 รุ่นอายุ และ 1 ประเภท';
+            el.className = 'text-[11px] text-rose-600 font-semibold';
+          } else {
+            el.textContent = '✨ จะบันทึกทั้งหมด ' + total + ' รายการ (' + ages.length + ' รุ่น × ' + evs.length + ' ประเภท) ในครั้งเดียว';
+            el.className = 'text-[11px] text-rose-800 font-medium';
+          }
+        }
         function resetTeamForm() {
+          populateTeamCheckboxes();
           document.getElementById('team-edit-id').value = '';
           document.getElementById('team-name-input').value = '';
           document.getElementById('team-shortname-input').value = '';
-          document.getElementById('team-age-select').value = AGE_GROUPS[0].id;
-          document.getElementById('team-event-select').value = EVENT_TYPES[0].id;
           document.getElementById('team-group-select').value = 'A';
           document.getElementById('team-color-input').value = TEAM_COLORS[state.data.teams.length % TEAM_COLORS.length];
-          document.getElementById('team-submit-btn').textContent = '+ เพิ่มรายชื่อ';
+          document.getElementById('team-submit-btn').textContent = '+ บันทึกรายชื่อ';
           document.getElementById('team-cancel-edit-btn').classList.add('hidden');
+          setSelectedTeamChecks([AGE_GROUPS[0].id], [EVENT_TYPES[0].id]);
           updateTeamPreviewBadge();
         }
 
         function renderTeamsModalList() {
+          populateTeamCheckboxes();
           const swatchBox = document.getElementById('team-color-swatches');
           if (swatchBox && !swatchBox.innerHTML) {
             swatchBox.innerHTML = TEAM_COLORS.slice(0, 10).map((c) => '<button type="button" data-pick-color="' + c + '" class="w-5 h-5 rounded-full border border-white shadow-xs cursor-pointer" style="background-color:' + c + ';"></button>').join('');
@@ -1958,8 +1968,7 @@
             document.getElementById('team-edit-id').value = t.id;
             document.getElementById('team-name-input').value = t.name || '';
             document.getElementById('team-shortname-input').value = t.shortName || '';
-            document.getElementById('team-age-select').value = ageGroup;
-            document.getElementById('team-event-select').value = eventType;
+            setSelectedTeamChecks([ageGroup], [eventType]);
             document.getElementById('team-group-select').value = t.group === 'B' ? 'B' : 'A';
             document.getElementById('team-color-input').value = t.color || TEAM_COLORS[0];
             document.getElementById('team-submit-btn').textContent = 'บันทึกการแก้ไข';
@@ -1973,11 +1982,117 @@
           }));
         }
 
-        // ==================== LINE / CSV / PDF / Print ====================
+        function updateTeamPreviewBadge() {
+          const preview = document.getElementById('team-badge-preview');
+          const s = (document.getElementById('team-shortname-input') || {}).value || '';
+          const n = (document.getElementById('team-name-input') || {}).value || '';
+          const c = (document.getElementById('team-color-input') || {}).value || TEAM_COLORS[0];
+          if (preview) {
+            preview.textContent = s.trim() || n.trim().slice(0, 4) || 'TT';
+            preview.style.backgroundColor = c;
+          }
+        }
+
+        function renderDatalists() {
+          const teamListEl = document.getElementById('team-options');
+          if (!teamListEl) return;
+          const uniqueTeams = Array.from(
+            new Set(
+              [TBD_TEAM]
+                .concat((state.data.teams || []).filter((t) => !isTtMetaTeam(t)).map((t) => String(t.name || '').trim()))
+                .concat((state.data.matches || []).flatMap((m) => [String(m.homeTeam || '').trim(), String(m.awayTeam || '').trim()]))
+                .filter(Boolean)
+            )
+          );
+          teamListEl.innerHTML = uniqueTeams.map((nm) => '<option value="' + escapeHtml(nm) + '"></option>').join('');
+        }
+
+        function readSetsFromModal() {
+          const sets = [];
+          for (let i = 1; i <= 5; i++) {
+            const h = (document.getElementById('g' + i + '-home') || {}).value;
+            const a = (document.getElementById('g' + i + '-away') || {}).value;
+            sets.push([h === undefined ? '' : h, a === undefined ? '' : a]);
+          }
+          return sets;
+        }
+
+        function updateModalBo5Preview() {
+          const ev = evaluateBo5Games(
+            readSetsFromModal(),
+            (document.getElementById('match-home-attendance') || {}).value,
+            (document.getElementById('match-away-attendance') || {}).value,
+            0,
+            0
+          );
+          const sumEl = document.getElementById('tt-live-summary');
+          const hintEl = document.getElementById('tt-points-hint');
+          if (sumEl) sumEl.textContent = 'ผลเกม ' + ev.homeGames + ' : ' + ev.awayGames;
+          if (hintEl) hintEl.textContent = ev.label;
+        }
+
+        function openMatchModal(matchId) {
+          if (!state.isAdmin) return;
+          renderDatalists();
+          const m = matchId ? state.data.matches.find((item) => item.id === matchId) : null;
+          const { ageGroup, eventType } = m
+            ? splitDivisionKey(m.division)
+            : {
+                ageGroup: state.selectedAge !== 'all' ? state.selectedAge : AGE_GROUPS[0].id,
+                eventType: state.selectedEvent !== 'all' ? state.selectedEvent : EVENT_TYPES[0].id,
+              };
+          document.getElementById('match-id').value = m ? m.id : '';
+          document.getElementById('match-date').value = m ? m.date || getTodayStr() : state.selectedDate !== 'all' ? state.selectedDate : getTodayStr();
+          document.getElementById('match-time').value = m ? m.time || '09:00' : '09:00';
+          document.getElementById('match-number').value = m && Number(m.matchNo) > 0 ? Number(m.matchNo) : getNextFreeMatchNo();
+          document.getElementById('match-age-group').value = ageGroup;
+          document.getElementById('match-event-type').value = eventType;
+          document.getElementById('match-group').value = m ? normalizeGroup(m.group) : 'A';
+          document.getElementById('match-status').value = m ? m.status || 'upcoming' : 'upcoming';
+          document.getElementById('match-home-team').value = m ? m.homeTeam || '' : '';
+          document.getElementById('match-away-team').value = m ? m.awayTeam || '' : '';
+          document.getElementById('match-home-attendance').value = m && m.homeAttendance === 'forfeit' ? 'forfeit' : 'played';
+          document.getElementById('match-away-attendance').value = m && m.awayAttendance === 'forfeit' ? 'forfeit' : 'played';
+          const sets = m && Array.isArray(m.sets) ? m.sets : [];
+          for (let i = 1; i <= 5; i++) {
+            const pair = sets[i - 1] || ['', ''];
+            const hEl = document.getElementById('g' + i + '-home');
+            const aEl = document.getElementById('g' + i + '-away');
+            if (hEl) hEl.value = pair[0] !== undefined ? pair[0] : '';
+            if (aEl) aEl.value = pair[1] !== undefined ? pair[1] : '';
+          }
+          document.getElementById('match-notes').value = m ? m.notes || '' : '';
+          document.getElementById('match-modal-title').textContent = m ? '✏️ แก้ไขคู่แข่งขันเทเบิลเทนนิส' : '🏓 เพิ่มคู่แข่งขันเทเบิลเทนนิสใหม่';
+          updateModalBo5Preview();
+          document.getElementById('match-modal').classList.remove('hidden');
+        }
+
+        function applyAuthUI() {
+          const badgeEl = document.getElementById('admin-username-badge');
+          if (badgeEl) badgeEl.textContent = state.adminUsername || 'Admin';
+          const toggle = (id, show) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden', !show);
+          };
+          toggle('btn-open-login', !state.isAdmin);
+          toggle('admin-header-controls', state.isAdmin);
+          toggle('btn-open-pdf', state.isAdmin);
+          toggle('btn-open-handwrite-pdf', state.isAdmin);
+          toggle('btn-export-standings-pdf', state.isAdmin);
+          toggle('btn-empty-add', state.isAdmin);
+          toggle('btn-reset-demo', state.isAdmin);
+          const hintEl = document.getElementById('footer-mode-hint');
+          if (hintEl) {
+            hintEl.textContent = state.isAdmin
+              ? 'โหมดผู้ดูแลระบบ (Admin) • เพิ่ม แก้ไข ใส่คะแนน 5 เกม ซิงค์ Sheets และส่งออก PDF ได้'
+              : 'โหมดผู้ชม • เข้าสู่ระบบ Admin เพื่อเพิ่ม แก้ไข ใส่คะแนน 5 เกม และส่งออก PDF';
+          }
+        }
+
         function buildDailyLineReport() {
           const list = getFilteredMatches();
-          const lines = ['🏓 รายงานผลการแข่งขันเทเบิลเทนนิส ริมกกเกมส์ 2026', '📅 ' + formatThaiDate(state.selectedDate) + ' (ระบบชนะ 3 ใน 5 เกม)', '--------------------------------'];
-          if (!list.length) lines.push('ยังไม่มีรายการแข่งขัน');
+          const lines = ['🏓 รายงานผลการแข่งขันเทเบิลเทนนิส ริมกกเกมส์ 2026', '📅 ' + formatThaiDate(state.selectedDate), '--------------------------------'];
+          if (!list.length) lines.push('ยังไม่มีรายการแข่งขันในเงื่อนไขที่เลือก');
           else list.forEach((m) => {
             const ev = evaluateBo5Games(m.sets, m.homeAttendance, m.awayAttendance, m.homeScore, m.awayScore);
             const showScore = m.status === 'live' || m.status === 'finished';
@@ -1991,12 +2106,12 @@
 
         function buildStandingsLineReport() {
           const divKey = makeDivisionKey(state.standingsAge, state.standingsEvent);
-          const lines = ['🏓 ตารางคะแนนสะสมเทเบิลเทนนิส ริมกกเกมส์ 2026', '🏅 ' + divKey, 'กติกา: ชนะ 2 • แพ้ 1 • ไม่มา 0 (คัด 2 อันดับแรกเข้ารอบรองฯ)', '--------------------------------'];
+          const lines = ['🏓 ตารางคะแนนสะสมเทเบิลเทนนิส ริมกกเกมส์ 2026', '🏅 ' + divKey, '--------------------------------'];
           ['A', 'B'].forEach((grp) => {
             const rows = getGroupStandings(grp, divKey);
-            lines.push('', '🗂️ สาย ' + grp);
-            if (!rows.length) lines.push('  (ยังไม่มีข้อมูล)');
-            else rows.forEach((r, idx) => lines.push('  ' + (idx + 1) + '. ' + r.team + ' — ' + r.points + ' แต้ม (แข่ง ' + r.played + ' ชนะ ' + r.won + ' เกม ' + r.gamesWon + ':' + r.gamesLost + ')'));
+            lines.push('  🗂️ สาย ' + grp);
+            if (!rows.length) lines.push('    (ยังไม่มีข้อมูล)');
+            else rows.forEach((r, idx) => lines.push('    ' + (idx + 1) + '. ' + r.team + ' — ' + r.points + ' แต้ม (เกม ' + r.gamesWon + ':' + r.gamesLost + ')'));
           });
           return lines.join('\n');
         }
@@ -2014,114 +2129,37 @@
           const title = document.getElementById('pdf-modal-title');
           const body = document.getElementById('pdf-preview-body');
           const list = getFilteredMatches();
-          let html = '';
-
-          if (mode === 'standings') {
-            const divKey = makeDivisionKey(state.standingsAge, state.standingsEvent);
-            title.textContent = '📄 พรีวิว PDF ตารางคะแนนเทเบิลเทนนิส (' + divKey + ')';
-            html =
-              '<div style="background:#ffffff;padding:24px;border-radius:12px;color:#0f172a;font-family:\'Prompt\',sans-serif;">' +
-              '<div style="text-align:center;border-bottom:2px solid #cbd5e1;padding-bottom:12px;margin-bottom:16px;"><h2 style="font-size:18px;font-weight:800;margin:0;">ตารางคะแนนสะสมเทเบิลเทนนิส ริมกกเกมส์ 2026</h2><p style="font-size:12px;color:#475569;margin:4px 0 0;">' + escapeHtml(divKey) + ' • คัด 2 อันดับแรกของแต่ละสายเข้ารอบรองชนะเลิศ</p></div>' +
-              ['A', 'B'].map((grp) => {
-                const rows = getGroupStandings(grp, divKey);
-                return '<div class="pdf-avoid-break" style="margin-bottom:14px;"><h4 style="font-size:12px;font-weight:700;background:#f1f5f9;padding:5px 10px;border-radius:6px;margin:0 0 6px;">สาย ' + grp + '</h4><table style="width:100%;font-size:11px;border-collapse:collapse;"><thead><tr style="background:#0f172a;color:#fff;"><th style="border:1px solid #cbd5e1;padding:6px;">อันดับ</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">นักกีฬา / ทีม</th><th style="border:1px solid #cbd5e1;padding:6px;">แข่ง</th><th style="border:1px solid #cbd5e1;padding:6px;">ชนะ</th><th style="border:1px solid #cbd5e1;padding:6px;">แพ้</th><th style="border:1px solid #cbd5e1;padding:6px;">เกม</th><th style="border:1px solid #cbd5e1;padding:6px;">แต้มรวม</th><th style="border:1px solid #cbd5e1;padding:6px;">คะแนน</th></tr></thead><tbody>' +
-                  (rows.length ? rows.map((r, i) => '<tr><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + (i + 1) + '</td><td style="border:1px solid #cbd5e1;padding:6px;">' + escapeHtml(r.team) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + r.played + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + r.won + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + r.lost + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + r.gamesWon + ':' + r.gamesLost + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + r.ptsFor + ':' + r.ptsAgainst + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:800;">' + r.points + '</td></tr>').join('') : '<tr><td colspan="8" style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#94a3b8;">ยังไม่มีข้อมูล</td></tr>') + '</tbody></table></div>';
-              }).join('') + '</div>';
-          } else if (mode === 'handwrite') {
-            title.textContent = '✍️ พรีวิวใบจดคะแนนลายมือเทเบิลเทนนิส (3 ใน 5 เกม)';
-            const rowsHtml = list.map((m) =>
-              '<tr style="height:34px;"><td style="border:1px solid #64748b;padding:4px;text-align:center;font-weight:700;">' + escapeHtml(m.matchNo || '-') + '</td><td style="border:1px solid #64748b;padding:4px;text-align:center;">' + escapeHtml(m.time || '-') + '</td><td style="border:1px solid #64748b;padding:4px;">' + escapeHtml(m.division + ' / ' + getStageMeta(m.group).shortLabel) + '</td><td style="border:1px solid #64748b;padding:4px;">' + escapeHtml(m.homeTeam) + ' <b>VS</b> ' + escapeHtml(m.awayTeam) + '</td>' + '<td style="border:1px solid #64748b;padding:4px;"></td>'.repeat(7) + '</tr>'
-            ).join('');
-            const blankRow = '<tr style="height:34px;">' + '<td style="border:1px solid #64748b;padding:4px;"></td>'.repeat(11) + '</tr>';
-            html =
-              '<div style="background:#ffffff;padding:20px;border-radius:12px;color:#0f172a;font-family:\'Prompt\',sans-serif;">' +
-              '<div style="text-align:center;border-bottom:2px solid #334155;padding-bottom:8px;margin-bottom:10px;"><h2 style="font-size:16px;font-weight:800;margin:0;">ใบบันทึกผลการแข่งขันเทเบิลเทนนิส ริมกกเกมส์ 2026 (ระบบชนะ 3 ใน 5 เกม)</h2><p style="font-size:11px;color:#334155;margin:4px 0 0;">' + escapeHtml(formatThaiDate(state.selectedDate)) + ' • โต๊ะแข่งขันที่: ..................</p></div>' +
-              '<table style="width:100%;font-size:10px;border-collapse:collapse;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #64748b;padding:4px;width:30px;">คู่</th><th style="border:1px solid #64748b;padding:4px;width:42px;">เวลา</th><th style="border:1px solid #64748b;padding:4px;width:105px;">รุ่น / ประเภท / สาย</th><th style="border:1px solid #64748b;padding:4px;text-align:left;">ทีม A พบ ทีม B</th><th style="border:1px solid #64748b;padding:4px;width:34px;">G1</th><th style="border:1px solid #64748b;padding:4px;width:34px;">G2</th><th style="border:1px solid #64748b;padding:4px;width:34px;">G3</th><th style="border:1px solid #64748b;padding:4px;width:34px;">G4</th><th style="border:1px solid #64748b;padding:4px;width:34px;">G5</th><th style="border:1px solid #64748b;padding:4px;width:42px;">รวม</th><th style="border:1px solid #64748b;padding:4px;width:54px;">ลายเซ็น</th></tr></thead><tbody>' +
-              (list.length ? rowsHtml + blankRow + blankRow : blankRow.repeat(4)) +
-              '</tbody></table></div>';
-          } else {
-            title.textContent = '📄 พรีวิว PDF รายงานผลเทเบิลเทนนิสรายวัน';
-            html =
-              '<div style="background:#ffffff;padding:24px;border-radius:12px;color:#0f172a;font-family:\'Prompt\',sans-serif;">' +
-              '<div style="text-align:center;border-bottom:2px solid #cbd5e1;padding-bottom:12px;margin-bottom:16px;"><h2 style="font-size:18px;font-weight:800;margin:0;">รายงานผลการแข่งขันกีฬาเทเบิลเทนนิส ริมกกเกมส์ 2026</h2><p style="font-size:12px;color:#475569;margin:4px 0 0;">' + escapeHtml(formatThaiDate(state.selectedDate)) + ' • ระบบชนะ 3 ใน 5 เกม</p></div>' +
-              '<table style="width:100%;font-size:11px;border-collapse:collapse;"><thead><tr style="background:#0f172a;color:#fff;"><th style="border:1px solid #cbd5e1;padding:6px;">คู่ที่</th><th style="border:1px solid #cbd5e1;padding:6px;">เวลา</th><th style="border:1px solid #cbd5e1;padding:6px;">รุ่น / ประเภท / รอบ</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">ทีม A</th><th style="border:1px solid #cbd5e1;padding:6px;">ผลเกม</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">ทีม B</th><th style="border:1px solid #cbd5e1;padding:6px;">คะแนนรายเกม</th></tr></thead><tbody>' +
-              (list.length ? list.map((m) => {
-                const ev = evaluateBo5Games(m.sets, m.homeAttendance, m.awayAttendance, m.homeScore, m.awayScore);
-                const showScore = m.status === 'live' || m.status === 'finished';
-                return '<tr><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + escapeHtml(m.matchNo || '-') + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + escapeHtml(m.time) + '</td><td style="border:1px solid #cbd5e1;padding:6px;">' + escapeHtml(m.division + ' • ' + getStageMeta(m.group).shortLabel) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:600;">' + escapeHtml(m.homeTeam) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:800;">' + (showScore ? ev.homeGames + ' : ' + ev.awayGames : 'VS') + '</td><td style="border:1px solid #cbd5e1;padding:6px;font-weight:600;">' + escapeHtml(m.awayTeam) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + escapeHtml(showScore ? formatSetsText(ev.sets) || '-' : 'ยังไม่เริ่ม') + '</td></tr>';
-              }).join('') : '<tr><td colspan="7" style="border:1px solid #cbd5e1;padding:12px;text-align:center;color:#94a3b8;">ไม่มีรายการแข่งขัน</td></tr>') + '</tbody></table></div>';
-          }
-
-          body.innerHTML = html;
-          document.getElementById('print-only-container').innerHTML = html;
+          const html =
+            '<div style="background:#ffffff;padding:24px;border-radius:12px;color:#0f172a;font-family:\'Prompt\',sans-serif;">' +
+            '<div style="text-align:center;border-bottom:2px solid #cbd5e1;padding-bottom:12px;margin-bottom:16px;"><h2 style="font-size:18px;font-weight:800;margin:0;">รายงานผลการแข่งขันกีฬาเทเบิลเทนนิส ริมกกเกมส์ 2026</h2><p style="font-size:12px;color:#475569;margin:4px 0 0;">' + escapeHtml(formatThaiDate(state.selectedDate)) + ' • ระบบชนะ 3 ใน 5 เกม</p></div>' +
+            '<table style="width:100%;font-size:11px;border-collapse:collapse;"><thead><tr style="background:#0f172a;color:#fff;"><th style="border:1px solid #cbd5e1;padding:6px;">คู่ที่</th><th style="border:1px solid #cbd5e1;padding:6px;">เวลา</th><th style="border:1px solid #cbd5e1;padding:6px;">รุ่น / ประเภท / รอบ</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">ทีม A</th><th style="border:1px solid #cbd5e1;padding:6px;">เกม</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">ทีม B</th><th style="border:1px solid #cbd5e1;padding:6px;">คะแนนรายเกม</th></tr></thead><tbody>' +
+            (list.length ? list.map((m) => {
+              const ev = evaluateBo5Games(m.sets, m.homeAttendance, m.awayAttendance, m.homeScore, m.awayScore);
+              const showScore = m.status === 'live' || m.status === 'finished';
+              return '<tr><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + escapeHtml(m.matchNo || '-') + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + escapeHtml(m.time) + '</td><td style="border:1px solid #cbd5e1;padding:6px;">' + escapeHtml(m.division + ' • ' + getStageMeta(m.group).shortLabel) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:600;">' + escapeHtml(m.homeTeam) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:800;">' + (showScore ? ev.homeGames + ' : ' + ev.awayGames : 'VS') + '</td><td style="border:1px solid #cbd5e1;padding:6px;font-weight:600;">' + escapeHtml(m.awayTeam) + '</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">' + escapeHtml(formatSetsText(ev.sets) || '-') + '</td></tr>';
+            }).join('') : '<tr><td colspan="7" style="border:1px solid #cbd5e1;padding:12px;text-align:center;color:#94a3b8;">ไม่มีรายการแข่งขัน</td></tr>') + '</tbody></table></div>';
+          if (title) title.textContent = mode === 'standings' ? '📄 พรีวิว PDF ตารางคะแนนเทเบิลเทนนิส' : mode === 'handwrite' ? '✍️ พรีวิวใบจดคะแนนเทเบิลเทนนิส (5 เกม)' : '📄 พรีวิว PDF รายงานผลเทเบิลเทนนิส';
+          if (body) body.innerHTML = html;
+          const printEl = document.getElementById('print-only-container');
+          if (printEl) printEl.innerHTML = html;
           document.getElementById('pdf-modal').classList.remove('hidden');
         }
 
-        function buildStandalonePrintHtml(innerHtml, docTitle) {
-          return '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>' + escapeHtml(docTitle || 'พิมพ์เอกสารเทเบิลเทนนิส') + '</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet"><style>@page{size:A4 portrait;margin:10mm;}body{margin:0;padding:12px;background:#fff;font-family:\'Prompt\',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.no-print{text-align:center;margin-bottom:12px;}@media print{.no-print{display:none!important;}body{padding:0;}}</style></head><body><div class="no-print"><button onclick="window.print()" style="padding:8px 18px;border-radius:10px;border:none;background:#0f172a;color:#fff;font-family:inherit;font-weight:700;cursor:pointer;">🖨️ กดพิมพ์ / บันทึก PDF</button></div>' + innerHtml + '<script>window.onload=function(){setTimeout(function(){window.print();},400);};<' + '/script></body></html>';
-        }
-
         function printCurrentPdfDocument() {
-          const htmlContent = (document.getElementById('print-only-container') || {}).innerHTML || '';
-          if (!htmlContent) return;
-          try {
-            const win = window.open('', '_blank', 'width=900,height=700');
-            if (win && win.document) { win.document.open(); win.document.write(buildStandalonePrintHtml(htmlContent, 'รายงานผลเทเบิลเทนนิส ริมกกเกมส์ 2026')); win.document.close(); return; }
-          } catch (_) {}
-          try { window.print(); } catch (_) { showToast('ไม่สามารถเปิดหน้าต่างพิมพ์ได้ กรุณากด บันทึกเป็นไฟล์ PDF หรือ โหลดหน้าพิมพ์ (.html)', 'warning'); }
+          try { window.print(); } catch (_) { showToast('ไม่สามารถเปิดหน้าต่างพิมพ์ได้', 'warning'); }
         }
 
         function downloadStandalonePrintHtml() {
           const htmlContent = (document.getElementById('print-only-container') || {}).innerHTML || '';
           if (!htmlContent) return;
-          const blob = new Blob([buildStandalonePrintHtml(htmlContent, 'พิมพ์เอกสารเทเบิลเทนนิส ริมกกเกมส์ 2026')], { type: 'text/html;charset=utf-8' });
+          const full = '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>พิมพ์เอกสารเทเบิลเทนนิส</title></head><body>' + htmlContent + '</body></html>';
+          const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = 'table-tennis-print-' + getTodayStr() + '.html';
-          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-          showToast('ดาวน์โหลดหน้าพิมพ์ (.html) เรียบร้อยแล้ว', 'success');
+          const a = document.createElement('a'); a.href = url; a.download = 'table-tennis-print-' + getTodayStr() + '.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
         }
 
-        async function downloadCurrentPdfFile() {
-          const contentEl = (document.getElementById('pdf-preview-body') || {}).firstElementChild;
-          if (!contentEl) return;
-          const btn = document.getElementById('btn-download-pdf'), origText = btn ? btn.textContent : '';
-          if (typeof window.html2pdf !== 'function') {
-            try {
-              if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังเตรียมตัวสร้าง PDF...'; }
-              await new Promise((resolve, reject) => {
-                const sc = document.createElement('script');
-                sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-                sc.onload = resolve; sc.onerror = () => reject(new Error('load failed'));
-                document.head.appendChild(sc);
-              });
-            } catch (_) {}
-          }
-          if (typeof window.html2pdf !== 'function') { if (btn) { btn.disabled = false; btn.textContent = origText; } printCurrentPdfDocument(); return; }
-          try {
-            if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังสร้างไฟล์ PDF...'; }
-            await window.html2pdf().set({ margin: 8, filename: 'table-tennis-' + state.pdfMode + '-' + getTodayStr() + '.pdf', image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(contentEl).save();
-            showToast('ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว', 'success');
-          } catch (_) {
-            showToast('สร้างไฟล์ PDF ไม่สำเร็จ กรุณาลองกด โหลดหน้าพิมพ์ (.html)', 'error');
-          } finally {
-            if (btn) { btn.disabled = false; btn.textContent = origText || '📥 บันทึกเป็นไฟล์ PDF'; }
-          }
-        }
-
-        // ==================== UI, Auth & Events ====================
-        function applyAuthUI() {
-          const badgeEl = document.getElementById('admin-username-badge');
-          if (badgeEl) badgeEl.textContent = state.adminUsername || 'Admin';
-          const toggle = (id, show) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !show); };
-          toggle('btn-open-login', !state.isAdmin);
-          toggle('admin-header-controls', state.isAdmin);
-          toggle('btn-open-pdf', state.isAdmin);
-          toggle('btn-open-handwrite-pdf', state.isAdmin);
-          toggle('btn-export-standings-pdf', state.isAdmin);
-          toggle('btn-empty-add', state.isAdmin);
-          toggle('btn-reset-demo', state.isAdmin);
-          const hintEl = document.getElementById('footer-mode-hint');
-          if (hintEl) hintEl.textContent = state.isAdmin ? 'โหมดผู้ดูแลระบบ (Admin) • เพิ่ม แก้ไข ใส่คะแนน 5 เกม ซิงค์ Sheets และส่งออก PDF ได้' : 'โหมดผู้ชม • เข้าสู่ระบบ Admin เพื่อเพิ่ม แก้ไข ใส่คะแนน 5 เกม และส่งออก PDF';
+        function downloadCurrentPdfFile() {
+          printCurrentPdfDocument();
         }
 
         function renderAll() {
@@ -2426,6 +2464,10 @@
             // Teams Modal
             on('btn-open-teams', 'click', () => { resetTeamForm(); renderTeamsModalList(); document.getElementById('teams-modal').classList.remove('hidden'); });
             on('btn-close-teams', 'click', () => document.getElementById('teams-modal').classList.add('hidden'));
+            on('btn-team-age-all', 'click', () => setSelectedTeamChecks(AGE_GROUPS.map((a) => a.id), getSelectedTeamEvents()));
+            on('btn-team-age-clear', 'click', () => setSelectedTeamChecks([], getSelectedTeamEvents()));
+            on('btn-team-event-all', 'click', () => setSelectedTeamChecks(getSelectedTeamAges(), EVENT_TYPES.map((ev) => ev.id)));
+            on('btn-team-event-clear', 'click', () => setSelectedTeamChecks(getSelectedTeamAges(), []));
             on('team-name-input', 'input', updateTeamPreviewBadge);
             on('team-shortname-input', 'input', updateTeamPreviewBadge);
             on('team-color-input', 'input', updateTeamPreviewBadge);
@@ -2435,22 +2477,62 @@
               const editId = document.getElementById('team-edit-id').value;
               const name = document.getElementById('team-name-input').value.trim();
               if (!name) return;
-              const payload = {
-                name,
-                shortName: document.getElementById('team-shortname-input').value.trim(),
-                division: makeDivisionKey(document.getElementById('team-age-select').value, document.getElementById('team-event-select').value),
-                group: document.getElementById('team-group-select').value === 'B' ? 'B' : 'A',
-                color: document.getElementById('team-color-input').value || TEAM_COLORS[0],
-              };
+              const ages = getSelectedTeamAges();
+              const evs = getSelectedTeamEvents();
+              if (!ages.length || !evs.length) {
+                showToast('กรุณาเลือกอย่างน้อย 1 รุ่นอายุ และ 1 ประเภท', 'warning');
+                return;
+              }
+              const shortName = document.getElementById('team-shortname-input').value.trim();
+              const group = document.getElementById('team-group-select').value === 'B' ? 'B' : 'A';
+              const color = document.getElementById('team-color-input').value || TEAM_COLORS[0];
+
+              const combos = [];
+              ages.forEach((age) => {
+                evs.forEach((ev) => combos.push(makeDivisionKey(age, ev)));
+              });
+
+              let addedCount = 0;
+              let updatedCount = 0;
               if (editId) {
                 const idx = state.data.teams.findIndex((t) => t.id === editId);
-                if (idx !== -1) state.data.teams[idx] = Object.assign({}, state.data.teams[idx], payload);
+                if (idx !== -1) {
+                  state.data.teams[idx] = Object.assign({}, state.data.teams[idx], {
+                    name,
+                    shortName,
+                    division: combos[0],
+                    group,
+                    color,
+                  });
+                  updatedCount += 1;
+                }
+                combos.slice(1).forEach((divKey, i) => {
+                  const existIdx = state.data.teams.findIndex((t) => !isTtMetaTeam(t) && t.name === name && t.division === divKey);
+                  if (existIdx !== -1) {
+                    state.data.teams[existIdx] = Object.assign({}, state.data.teams[existIdx], { shortName, group, color });
+                    updatedCount += 1;
+                  } else {
+                    state.data.teams.push({ id: 'tt-team-' + Date.now() + '-' + i, name, shortName, division: divKey, group, color });
+                    addedCount += 1;
+                  }
+                });
               } else {
-                state.data.teams.push(Object.assign({ id: 'tt-team-' + Date.now() }, payload));
+                combos.forEach((divKey, i) => {
+                  const existIdx = state.data.teams.findIndex((t) => !isTtMetaTeam(t) && t.name === name && t.division === divKey);
+                  if (existIdx !== -1) {
+                    state.data.teams[existIdx] = Object.assign({}, state.data.teams[existIdx], { shortName, group, color });
+                    updatedCount += 1;
+                  } else {
+                    state.data.teams.push({ id: 'tt-team-' + Date.now() + '-' + i, name, shortName, division: divKey, group, color });
+                    addedCount += 1;
+                  }
+                });
               }
+
               resetTeamForm(); saveLocal(); renderTeamsModalList(); renderAll();
               const res = await pushToSheet();
-              showToast(res.ok ? 'บันทึกรายชื่อและซิงค์ Sheets แล้ว' : 'บันทึกในเครื่องแล้ว', res.ok ? 'success' : 'warning');
+              const summaryTxt = 'เพิ่ม ' + addedCount + ' รายการ' + (updatedCount ? ' / อัปเดต ' + updatedCount + ' รายการ' : '');
+              showToast(res.ok ? 'บันทึกรายชื่อ (' + summaryTxt + ') และซิงค์ Sheets แล้ว' : 'บันทึกรายชื่อในเครื่องแล้ว (' + summaryTxt + ')', res.ok ? 'success' : 'warning');
             });
 
             // Sheets Modal
