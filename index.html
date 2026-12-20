@@ -146,6 +146,25 @@
     <!-- ==================== 2. เนื้อหาหลัก (Main Content) ==================== -->
     <main class="app-container flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 sm:pb-8 space-y-6 sm:space-y-8 transition-all">
 
+      <!-- แถบเลือกกรองเฉพาะโรงเรียนที่ต้องการ -->
+      <section class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-lg shrink-0">🏫</span>
+          <div class="min-w-0">
+            <label for="school-global-filter" class="block text-xs sm:text-sm font-extrabold text-slate-900">เลือกดูเฉพาะโรงเรียน / ทีม</label>
+            <p class="text-[11px] text-slate-500 truncate">กรองทั้งคู่สด, ตารางเหรียญรางวัล และฟีดผลล่าสุด</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <select id="school-global-filter" class="flex-1 sm:w-72 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer">
+            <option value="all">ทุกโรงเรียน / ทุกทีม</option>
+          </select>
+          <button id="btn-clear-school-filter" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer shrink-0">
+            ล้าง
+          </button>
+        </div>
+      </section>
+
       <!-- 2.1 การ์ดสถิติภาพรวมทุกสนาม -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
@@ -671,6 +690,7 @@
           medalSportFilter: 'all',
           feedTab: 'finished',
           feedSportFilter: 'all',
+          schoolFilter: 'all',
           lastSyncTime: '',
           countdown: 60,
         };
@@ -1278,8 +1298,52 @@
           return state.matches.filter((m) => m.sportId !== 'athletics').concat(athItems);
         };
 
+        const matchesSelectedSchool = (item, selectedSchool) => {
+          if (!selectedSchool || selectedSchool === 'all') return true;
+          const target = selectedSchool.trim().toLowerCase();
+          if (item.isAthletics) {
+            const s1 = String((item.rank1 && item.rank1.school) || '').toLowerCase();
+            const s2 = String((item.rank2 && item.rank2.school) || '').toLowerCase();
+            const s3 = String((item.rank3 && item.rank3.school) || '').toLowerCase();
+            return s1.indexOf(target) !== -1 || s2.indexOf(target) !== -1 || s3.indexOf(target) !== -1;
+          }
+          const h = String(item.homeTeam || '').toLowerCase();
+          const a = String(item.awayTeam || '').toLowerCase();
+          return h.indexOf(target) !== -1 || a.indexOf(target) !== -1;
+        };
+
+        const renderSchoolFilterOptions = () => {
+          const sel = document.getElementById('school-global-filter');
+          const clearBtn = document.getElementById('btn-clear-school-filter');
+          if (!sel) return;
+
+          const namesSet = new Set();
+          state.teamsByName.forEach((_, name) => {
+            const clean = String(name || '').trim();
+            if (clean && clean !== TBD_TEAM) namesSet.add(clean);
+          });
+          state.matches.forEach((m) => {
+            if (m.homeTeam && m.homeTeam !== TBD_TEAM) namesSet.add(String(m.homeTeam).trim());
+            if (m.awayTeam && m.awayTeam !== TBD_TEAM) namesSet.add(String(m.awayTeam).trim());
+          });
+          (state.athleticsEvents || []).forEach((ev) => {
+            if (ev && ev.rank1 && ev.rank1.school) namesSet.add(String(ev.rank1.school).trim());
+            if (ev && ev.rank2 && ev.rank2.school) namesSet.add(String(ev.rank2.school).trim());
+            if (ev && ev.rank3 && ev.rank3.school) namesSet.add(String(ev.rank3.school).trim());
+          });
+
+          const sortedNames = Array.from(namesSet).sort((a, b) => a.localeCompare(b, 'th'));
+          const prevVal = state.schoolFilter || 'all';
+          sel.innerHTML =
+            '<option value="all">ทุกโรงเรียน / ทุกทีม (' + sortedNames.length + ')</option>' +
+            sortedNames.map((nm) => '<option value="' + escapeHtml(nm) + '">' + escapeHtml(nm) + '</option>').join('');
+          sel.value = sortedNames.indexOf(prevVal) !== -1 ? prevVal : 'all';
+          if (sel.value !== prevVal) state.schoolFilter = 'all';
+          if (clearBtn) clearBtn.classList.toggle('hidden', state.schoolFilter === 'all');
+        };
+
         const renderKpis = () => {
-          const allItems = getUnifiedEvents();
+          const allItems = getUnifiedEvents().filter((m) => matchesSelectedSchool(m, state.schoolFilter));
           const total = allItems.length;
           const live = allItems.filter((m) => m.status === 'live').length;
           const finished = allItems.filter((m) => m.status === 'finished').length;
@@ -1296,7 +1360,7 @@
           const container = document.getElementById('live-spotlight-container');
           if (!section || !countEl || !container) return;
 
-          const liveMatches = getUnifiedEvents().filter((m) => m.status === 'live');
+          const liveMatches = getUnifiedEvents().filter((m) => m.status === 'live' && matchesSelectedSchool(m, state.schoolFilter));
           if (!liveMatches.length) {
             section.classList.add('hidden');
             container.innerHTML = '';
@@ -1420,7 +1484,10 @@
         const renderMedalTable = () => {
           const tbody = document.getElementById('medal-table-body');
           if (!tbody) return;
-          const rows = computeOverallMedals(state.medalSportFilter);
+          const rows = computeOverallMedals(state.medalSportFilter).filter((r) => {
+            if (!state.schoolFilter || state.schoolFilter === 'all') return true;
+            return String(r.team || '').toLowerCase().indexOf(state.schoolFilter.toLowerCase()) !== -1;
+          });
           if (!rows.length) {
             tbody.innerHTML = '<tr><td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">ยังไม่มีผลการแข่งขันรอบชิงชนะเลิศที่จบแล้วในเงื่อนไขที่เลือก</td></tr>';
             return;
@@ -1450,6 +1517,7 @@
             .filter((m) => {
               if (m.status !== state.feedTab) return false;
               if (state.feedSportFilter !== 'all' && m.sportId !== state.feedSportFilter) return false;
+              if (!matchesSelectedSchool(m, state.schoolFilter)) return false;
               return true;
             })
             .sort((a, b) => {
@@ -1510,6 +1578,7 @@
         };
 
         const renderAll = () => {
+          renderSchoolFilterOptions();
           renderKpis();
           renderLiveSpotlight();
           renderSportsCards();
@@ -1578,6 +1647,21 @@
           document.addEventListener('webkitfullscreenchange', onFsChange);
 
           document.getElementById('btn-refresh-now').addEventListener('click', () => syncFromSheet(true));
+
+          const schoolFilterEl = document.getElementById('school-global-filter');
+          const clearSchoolBtn = document.getElementById('btn-clear-school-filter');
+          if (schoolFilterEl) {
+            schoolFilterEl.addEventListener('change', (e) => {
+              state.schoolFilter = e.target.value || 'all';
+              renderAll();
+            });
+          }
+          if (clearSchoolBtn) {
+            clearSchoolBtn.addEventListener('click', () => {
+              state.schoolFilter = 'all';
+              renderAll();
+            });
+          }
 
           const getShareUrl = () => {
             try {
