@@ -88,6 +88,16 @@
           </button>
 
           <button
+            id="btn-open-qr"
+            type="button"
+            title="สร้าง QR Code สำหรับแชร์ต่อ"
+            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold transition cursor-pointer"
+          >
+            <span>📱</span>
+            <span class="hidden sm:inline">QR แชร์</span>
+          </button>
+
+          <button
             id="btn-open-login"
             type="button"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-sm transition cursor-pointer"
@@ -405,6 +415,72 @@
           <p id="password-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
           <button id="btn-save-password" type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer">บันทึกการตั้งค่าบัญชี</button>
         </form>
+      </div>
+    </div>
+
+    <!-- Modal สร้าง QR Code สำหรับแชร์ต่อ -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">📱 QR Code สำหรับแชร์ต่อ</h3>
+            <p class="text-[11px] text-slate-500">สแกนเพื่อเปิดหน้าศูนย์รวมผลกีฬา ริมกกเกมส์ 2026</p>
+          </div>
+          <button id="btn-close-qr" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
+        </div>
+
+        <div class="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2.5">
+          <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+            <img
+              id="qr-code-img"
+              src=""
+              alt="QR Code ศูนย์รวมผลกีฬา ริมกกเกมส์ 2026"
+              class="w-48 h-48 sm:w-52 sm:h-52 object-contain rounded-lg"
+            />
+          </div>
+          <p class="text-[11px] font-semibold text-slate-600 text-center">
+            🏆 ศูนย์รวมรายงานผลกีฬา ริมกกเกมส์ 2026
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="qr-url-input" class="block text-xs font-semibold text-slate-700">ลิงก์สำหรับสร้าง QR Code (แก้ไขได้)</label>
+          <div class="flex gap-1.5">
+            <input
+              id="qr-url-input"
+              type="url"
+              placeholder="https://..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs font-mono"
+            />
+            <button
+              id="btn-qr-refresh"
+              type="button"
+              title="อัปเดต QR Code"
+              class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold cursor-pointer shrink-0"
+            >
+              สร้างใหม่
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            id="btn-qr-copy-link"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+          >
+            <span>🔗</span>
+            <span>คัดลอกลิงก์</span>
+          </button>
+          <button
+            id="btn-qr-download"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          >
+            <span>⬇️</span>
+            <span>บันทึกภาพ QR</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1287,6 +1363,78 @@
             try { document.execCommand('copy'); } catch (_) {}
             ta.remove();
             showToast('คัดลอกลิงก์ศูนย์รวมผลกีฬาแล้ว', 'success');
+          });
+
+          // ==================== QR Code Modal สำหรับแชร์ต่อ ====================
+          const updateQrImage = (rawUrl) => {
+            const targetUrl = String(rawUrl || window.location.href).trim() || window.location.href;
+            const img = document.getElementById('qr-code-img');
+            if (!img) return;
+            const encoded = encodeURIComponent(targetUrl);
+            const primarySrc = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=12&data=' + encoded;
+            const fallbackSrc = 'https://quickchart.io/qr?size=300&margin=2&text=' + encoded;
+            const placeholderSrc = 'https://placehold.co/300x300/f8fafc/0f172a?text=QR+Code';
+            img.onerror = function () {
+              if (img.dataset.qrFallback !== '1') {
+                img.dataset.qrFallback = '1';
+                img.src = fallbackSrc;
+              } else {
+                img.onerror = null;
+                img.src = placeholderSrc;
+              }
+            };
+            img.dataset.qrFallback = '0';
+            img.src = primarySrc;
+          };
+
+          on('btn-open-qr', 'click', () => {
+            const input = document.getElementById('qr-url-input');
+            const currentUrl = window.location.href;
+            if (input) input.value = currentUrl;
+            updateQrImage(currentUrl);
+            document.getElementById('qr-modal').classList.remove('hidden');
+          });
+          on('btn-close-qr', 'click', () => document.getElementById('qr-modal').classList.add('hidden'));
+          on('btn-qr-refresh', 'click', () => {
+            const val = (document.getElementById('qr-url-input').value || '').trim();
+            if (!val) { showToast('กรุณากรอกลิงก์ที่ต้องการสร้าง QR Code', 'warning'); return; }
+            updateQrImage(val);
+            showToast('อัปเดต QR Code เรียบร้อยแล้ว', 'success');
+          });
+          on('btn-qr-copy-link', 'click', () => {
+            const val = (document.getElementById('qr-url-input').value || '').trim() || window.location.href;
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove();
+            showToast('คัดลอกลิงก์สำหรับแชร์แล้ว', 'success');
+          });
+          on('btn-qr-download', 'click', async () => {
+            const img = document.getElementById('qr-code-img');
+            const src = img && img.src ? img.src : '';
+            if (!src) return;
+            const btn = document.getElementById('btn-qr-download');
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+            try {
+              const res = await fetch(src);
+              const blob = await res.blob();
+              const objUrl = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = objUrl;
+              a.download = 'rimkok2026-qr-share.png';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(objUrl);
+              showToast('ดาวน์โหลดภาพ QR Code เรียบร้อยแล้ว', 'success');
+            } catch (_) {
+              window.open(src, '_blank', 'noopener,noreferrer');
+              showToast('เปิดภาพ QR Code ในแท็บใหม่ (กดค้างหรือคลิกขวาเพื่อบันทึก)', 'info');
+            } finally {
+              if (btn) { btn.disabled = false; btn.innerHTML = '<span>⬇️</span><span>บันทึกภาพ QR</span>'; }
+            }
           });
 
           on('school-filter-select', 'change', (e) => { state.schoolFilter = e.target.value; renderAll(); });
