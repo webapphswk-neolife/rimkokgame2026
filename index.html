@@ -1049,9 +1049,14 @@
             });
           });
 
-          return Array.from(schoolMap.values()).sort(
+          const sortedMedals = Array.from(schoolMap.values()).sort(
             (a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze || a.school.localeCompare(b.school, 'th')
           );
+          if (sortedMedals[10]) {
+            sortedMedals[10].originalSchool = sortedMedals[10].school;
+            sortedMedals[10].school = 'โรงเรียนสามัคคีวิทยาคม 2';
+          }
+          return sortedMedals;
         };
 
         // ==================== รวมรายการความเคลื่อนไหวทั้ง 10 ชนิดกีฬา ====================
@@ -1176,7 +1181,7 @@
           if (!tbody) return;
           const q = (state.medalSearch || '').trim().toLowerCase();
           const filtered = medals.filter((r) => {
-            if (state.schoolFilter !== 'all' && r.school !== state.schoolFilter) return false;
+            if (state.schoolFilter !== 'all' && r.school !== state.schoolFilter && r.originalSchool !== state.schoolFilter) return false;
             if (q && r.school.toLowerCase().indexOf(q) === -1) return false;
             return true;
           });
