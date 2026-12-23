@@ -754,6 +754,42 @@
             if (p.podiumResults) state.podiumResults = Object.assign({ petanque: [], tabletennis: [], woodball: [] }, p.podiumResults);
             if (Array.isArray(p.athleticsEvents)) state.athleticsEvents = p.athleticsEvents;
           } catch (_) {}
+          if (!state.athleticsEvents.length) {
+            const localAth = loadAthleticsLocalFallback();
+            if (localAth.length) state.athleticsEvents = localAth;
+          }
+        };
+
+        // อ่านข้อมูลกรีฑาจากหน่วยความจำของหน้า athletics-sports-report.html เป็นข้อมูลสำรอง
+        const loadAthleticsLocalFallback = () => {
+          const keys = ['rimkok2026_athletics_report_v3', 'rimkok2026_athletics_report_v2', 'rimkok2026_athletics_report_v1'];
+          for (let i = 0; i < keys.length; i++) {
+            try {
+              const raw = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
+              if (!raw) continue;
+              const parsed = JSON.parse(raw);
+              const events = parsed && parsed.data && Array.isArray(parsed.data.events) ? parsed.data.events : null;
+              if (events && events.length > 0) return events;
+            } catch (_) {}
+          }
+          return [];
+        };
+
+        // ดึงอาร์เรย์ข้อมูลจากแถวเมตาเดต้า (รองรับกรณีมีหลายแถว โดยเลือกชุดล่าสุดที่มีข้อมูล)
+        const extractLatestMetaArray = (rows, metaId, prefix) => {
+          const matched = (Array.isArray(rows) ? rows : []).filter(
+            (t) => t && (t.id === metaId || String(t.name || '').trim().indexOf(prefix) === 0)
+          );
+          if (!matched.length) return null;
+          let fallbackArr = null;
+          for (let i = matched.length - 1; i >= 0; i--) {
+            const parsed = parseMetaJson(matched[i], prefix);
+            if (Array.isArray(parsed)) {
+              if (parsed.length > 0) return parsed;
+              if (fallbackArr === null) fallbackArr = parsed;
+            }
+          }
+          return fallbackArr;
         };
 
         // ==================== Google Sheets Sync & Meta ====================
@@ -878,6 +914,59 @@
           return 'basketball';
         };
 
+        const THAI_DIGITS_MAP = { '๐': '0', '๑': '1', '๒': '2', '๓': '3', '๔': '4', '๕': '5', '๖': '6', '๗': '7', '๘': '8', '๙': '9' };
+
+        const normalizeStageGroup = (rawGroup) => {
+          const g = String(rawGroup || 'A').trim().toUpperCase();
+          if (g === 'FINAL' || g === 'GRAND FINAL' || g.indexOf('ชิงชนะเลิศ') !== -1) return 'FINAL';
+          if (g === '3RD' || g === 'THIRD' || g.indexOf('ชิงอันดับ 3') !== -1 || g.indexOf('ชิงที่ 3') !== -1) return '3RD';
+          return g;
+        };
+
+        // แปลงชื่อโรงเรียนจากทุกชนิดกีฬาให้เป็นมาตรฐานเดียวกัน เพื่อไม่ให้เหรียญรางวัลแตกแถวหรือคลาดเคลื่อน
+        const normalizeSchoolName = (rawName, depth = 0) => {
+          let s = String(rawName || '').trim();
+          if (!s || s === TBD_TEAM) return '';
+          s = s.replace(/[๐-๙]/g, (d) => THAI_DIGITS_MAP[d] || d).replace(/\s+/g, ' ').trim();
+
+          // กรณีชื่อทีมมีชื่อโรงเรียนอยู่ในวงเล็บ เช่น "T6 Esport (โรงเรียนเทศบาล 6)"
+          const parenMatch = s.match(/\(([^()]*โรงเรียน[^()]*|[^()]*ร\.?ร\.?[^()]*)\)/);
+          if (parenMatch && parenMatch[1]) {
+            s = parenMatch[1].trim();
+          }
+
+          // ปรับคำนำหน้า ร.ร. / รร. ให้เป็น "โรงเรียน" และจัดช่องว่างหน้าตัวเลขให้สม่ำเสมอ
+          s = s.replace(/^(?:ร\.?\s*ร\.?|โรงเรียน)\s*/i, 'โรงเรียน');
+          s = s.replace(/([ก-๛])(\d+)/g, '$1 $2').replace(/\s+/g, ' ').trim();
+
+          // จับคู่ชื่อย่อ (shortName) จากฐานข้อมูลทีมให้เป็นชื่อโรงเรียนเต็ม
+          if (depth < 1 && Array.isArray(state.teams) && state.teams.length > 0) {
+            const lowerS = s.toLowerCase();
+            const matchedTeam = state.teams.find((t) => {
+              if (!t || !t.name) return false;
+              const sn = String(t.shortName || '').trim().toLowerCase();
+              return sn && sn === lowerS;
+            });
+            if (matchedTeam && matchedTeam.name) {
+              return normalizeSchoolName(matchedTeam.name, depth + 1);
+            }
+          }
+
+          // รวมรูปแบบการสะกดของโรงเรียนสามัคคีวิทยาคม 2 ให้ตรงกันทั้งหมด
+          const compact = s.replace(/\s+/g, '');
+          if (
+            compact === 'โรงเรียนสามัคคีวิทยาคม2' ||
+            compact === 'สามัคคีวิทยาคม2' ||
+            compact === 'ส.ว.ค.2' ||
+            compact === 'สวค.2' ||
+            compact === 'สวค2'
+          ) {
+            return 'โรงเรียนสามัคคีวิทยาคม 2';
+          }
+
+          return s;
+        };
+
         const syncFromSheet = async (showNotice = false) => {
           const url = (state.sheetUrl || DEFAULT_SHEET_URL).trim();
           if (!url) return;
@@ -908,7 +997,7 @@
               const meta = (m && m.id && matchMetaById[m.id]) || null;
               return Object.assign({}, m, {
                 sportId: normalizeMatchSportId(m),
-                group: String((meta && meta.g) || m.group || 'A').trim().toUpperCase(),
+                group: normalizeStageGroup((meta && meta.g) || m.group || 'A'),
                 homeScore: Number(m.homeScore) || 0,
                 awayScore: Number(m.awayScore) || 0,
                 homeAttendance: m.homeAttendance || (meta && meta.ha) || 'played',
@@ -918,15 +1007,20 @@
 
             state.teams = allTeams.filter((t) => t && String(t.division || '') !== '__META__' && String(t.name || '').indexOf('__') !== 0);
 
-            // กรีฑา
-            const athRow = allTeams.find((t) => t && (t.id === '__athletics_events_meta__' || String(t.name || '').indexOf('__ATHLETICS_EVENTS_META__:') === 0));
-            const parsedAth = parseMetaJson(athRow, '__ATHLETICS_EVENTS_META__:');
-            state.athleticsEvents = Array.isArray(parsedAth) ? parsedAth : [];
+            // กรีฑา (รองรับทั้งแถว __ATHLETICS_EVENTS_META__: ล่าสุดในชีต และข้อมูลสำรองจากหน้ากรีฑา)
+            const parsedAthFromSheet =
+              extractLatestMetaArray(allTeams, '__athletics_events_meta__', '__ATHLETICS_EVENTS_META__:') ||
+              (Array.isArray(payload.athleticsEvents) ? payload.athleticsEvents : null);
+            if (Array.isArray(parsedAthFromSheet)) {
+              state.athleticsEvents = parsedAthFromSheet;
+            } else {
+              const localAth = loadAthleticsLocalFallback();
+              if (localAth.length > 0) state.athleticsEvents = localAth;
+            }
 
             // กีฬาแบบสรุปผลอันดับ 1–3 (เปตอง, เทเบิลเทนนิส, วู้ดบอล)
             const loadPodium = (metaId, prefix) => {
-              const row = allTeams.find((t) => t && (t.id === metaId || String(t.name || '').indexOf(prefix) === 0));
-              const parsed = parseMetaJson(row, prefix);
+              const parsed = extractLatestMetaArray(allTeams, metaId, prefix);
               return Array.isArray(parsed) ? parsed : [];
             };
 
@@ -991,7 +1085,7 @@
         const computeOverallMedals = () => {
           const schoolMap = new Map();
           const ensureSchool = (name) => {
-            const clean = String(name || '').trim();
+            const clean = normalizeSchoolName(name);
             if (!clean || clean === TBD_TEAM) return null;
             if (!schoolMap.has(clean)) {
               const bySport = {};
@@ -1016,7 +1110,7 @@
           // 1. กีฬาประเภทแมตช์ (6 ชนิด)
           state.matches.forEach((m) => {
             if (!m || m.status !== 'finished') return;
-            const grp = String(m.group || '').trim().toUpperCase();
+            const grp = normalizeStageGroup(m.group);
             if (grp !== 'FINAL' && grp !== '3RD') return;
             const wl = getMatchWinnerLoser(m);
             const divLabel = m.division || m.league || '';
@@ -1028,9 +1122,13 @@
             }
           });
 
-          // 2. กรีฑา
+          // 2. กรีฑา (นับเหรียญเมื่อประกาศผลแล้ว หรือมีการกรอกชื่อโรงเรียนอันดับ 1–3 แล้ว)
           state.athleticsEvents.forEach((ev) => {
-            if (!ev || ev.status !== 'finished') return;
+            if (!ev) return;
+            const hasRankedSchool = Boolean(
+              (ev.rank1 && ev.rank1.school) || (ev.rank2 && ev.rank2.school) || (ev.rank3 && ev.rank3.school)
+            );
+            if (ev.status !== 'finished' && !hasRankedSchool) return;
             const label = [ev.eventName, ev.division].filter(Boolean).join(' • ');
             if (ev.rank1 && ev.rank1.school) addMedal(ev.rank1.school, 'athletics', 'gold', label);
             if (ev.rank2 && ev.rank2.school) addMedal(ev.rank2.school, 'athletics', 'silver', label);
@@ -1049,14 +1147,9 @@
             });
           });
 
-          const sortedMedals = Array.from(schoolMap.values()).sort(
+          return Array.from(schoolMap.values()).sort(
             (a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze || a.school.localeCompare(b.school, 'th')
           );
-          if (sortedMedals[10]) {
-            sortedMedals[10].originalSchool = sortedMedals[10].school;
-            sortedMedals[10].school = 'โรงเรียนสามัคคีวิทยาคม 2';
-          }
-          return sortedMedals;
         };
 
         // ==================== รวมรายการความเคลื่อนไหวทั้ง 10 ชนิดกีฬา ====================
@@ -1073,25 +1166,27 @@
               title: (m.division || '') + (m.group ? ' • ' + m.group : ''),
               line1: (m.homeTeam || '-') + '  ' + (m.status === 'upcoming' ? 'VS' : m.homeScore + ' : ' + m.awayScore) + '  ' + (m.awayTeam || '-'),
               line2: m.notes || m.league || '',
-              schools: [m.homeTeam, m.awayTeam].filter(Boolean),
+              schools: [m.homeTeam, m.awayTeam].map((s) => normalizeSchoolName(s)).filter(Boolean),
             });
           });
 
           // Athletics
           state.athleticsEvents.forEach((ev) => {
+            if (!ev) return;
             const winners = [];
-            if (ev.rank1 && ev.rank1.school) winners.push('🥇 ' + ev.rank1.school);
-            if (ev.rank2 && ev.rank2.school) winners.push('🥈 ' + ev.rank2.school);
-            if (ev.rank3 && ev.rank3.school) winners.push('🥉 ' + ev.rank3.school);
+            if (ev.rank1 && (ev.rank1.school || ev.rank1.athlete)) winners.push('🥇 ' + (ev.rank1.school || ev.rank1.athlete));
+            if (ev.rank2 && (ev.rank2.school || ev.rank2.athlete)) winners.push('🥈 ' + (ev.rank2.school || ev.rank2.athlete));
+            if (ev.rank3 && (ev.rank3.school || ev.rank3.athlete)) winners.push('🥉 ' + (ev.rank3.school || ev.rank3.athlete));
+            const effectiveStatus = ev.status === 'live' ? 'live' : winners.length > 0 ? 'finished' : ev.status || 'upcoming';
             items.push({
               sportId: 'athletics',
-              status: ev.status || 'upcoming',
+              status: effectiveStatus,
               time: ev.time || '',
               date: ev.date || '',
               title: (ev.eventName || 'รายการกรีฑา') + (ev.division ? ' • ' + ev.division : ''),
               line1: winners.length ? winners.join(' | ') : 'รอผลการแข่งขัน',
               line2: ev.notes || '',
-              schools: [ev.rank1 && ev.rank1.school, ev.rank2 && ev.rank2.school, ev.rank3 && ev.rank3.school].filter(Boolean),
+              schools: [ev.rank1 && ev.rank1.school, ev.rank2 && ev.rank2.school, ev.rank3 && ev.rank3.school].map((s) => normalizeSchoolName(s)).filter(Boolean),
             });
           });
 
@@ -1113,7 +1208,7 @@
                 title: [r.ageGroup, r.eventType].filter(Boolean).join(' • '),
                 line1: parts.length ? parts.join(' | ') : 'รอประกาศผลอันดับ 1–3',
                 line2: r.notes || '',
-                schools: [r.rank1 && r.rank1.school, r.rank2 && r.rank2.school, r.rank3 && r.rank3.school, r.rank3b && r.rank3b.school].filter(Boolean),
+                schools: [r.rank1 && r.rank1.school, r.rank2 && r.rank2.school, r.rank3 && r.rank3.school, r.rank3b && r.rank3b.school].map((s) => normalizeSchoolName(s)).filter(Boolean),
               });
             });
           });
@@ -1127,8 +1222,14 @@
           const sel = document.getElementById('school-filter-select');
           if (!sel) return;
           const set = new Set();
-          state.teams.forEach((t) => { if (t && t.name && t.name !== TBD_TEAM) set.add(String(t.name).trim()); });
-          getUnifiedEvents().forEach((ev) => (ev.schools || []).forEach((s) => { if (s && s !== TBD_TEAM) set.add(String(s).trim()); }));
+          state.teams.forEach((t) => {
+            const nm = normalizeSchoolName(t && t.name);
+            if (nm) set.add(nm);
+          });
+          getUnifiedEvents().forEach((ev) => (ev.schools || []).forEach((s) => {
+            const nm = normalizeSchoolName(s);
+            if (nm) set.add(nm);
+          }));
           const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, 'th'));
           const prev = state.schoolFilter;
           sel.innerHTML = '<option value="all">ทุกโรงเรียน (' + sorted.length + ')</option>' +
@@ -1181,7 +1282,7 @@
           if (!tbody) return;
           const q = (state.medalSearch || '').trim().toLowerCase();
           const filtered = medals.filter((r) => {
-            if (state.schoolFilter !== 'all' && r.school !== state.schoolFilter && r.originalSchool !== state.schoolFilter) return false;
+            if (state.schoolFilter !== 'all' && r.school !== state.schoolFilter) return false;
             if (q && r.school.toLowerCase().indexOf(q) === -1) return false;
             return true;
           });
@@ -1675,6 +1776,16 @@
             renderAll();
             syncFromSheet(false);
             setInterval(() => syncFromSheet(false), 45000);
+            window.addEventListener('storage', (e) => {
+              if (e && e.key === 'rimkok2026_athletics_report_v3') {
+                const localAth = loadAthleticsLocalFallback();
+                if (localAth.length > 0) {
+                  state.athleticsEvents = localAth;
+                  saveCache();
+                  renderAll();
+                }
+              }
+            });
           } catch (err) {
             console.error('Hub init error:', err);
           }
