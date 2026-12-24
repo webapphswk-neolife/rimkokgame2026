@@ -777,6 +777,19 @@
           return [];
         };
 
+        // อ่านข้อมูลรักบี้ฟุตบอลจากหน่วยความจำของหน้า rugby-sports-report.html เป็นข้อมูลสำรอง
+        const loadRugbyLocalFallback = () => {
+          try {
+            const raw = localStorage.getItem('rimkok2026_rugby_podium_v1') || sessionStorage.getItem('rimkok2026_rugby_podium_v1');
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            const results = parsed && parsed.data && Array.isArray(parsed.data.results) ? parsed.data.results : null;
+            return results && results.length > 0 ? results : [];
+          } catch (_) {
+            return [];
+          }
+        };
+
         // ดึงอาร์เรย์ข้อมูลจากแถวเมตาเดต้า (รองรับกรณีมีหลายแถว โดยเลือกชุดล่าสุดที่มีข้อมูล)
         const extractLatestMetaArray = (rows, metaId, prefix) => {
           const matched = (Array.isArray(rows) ? rows : []).filter(
@@ -1017,19 +1030,25 @@
               state.athleticsEvents = parsedAthFromSheet;
             } else {
               const localAth = loadAthleticsLocalFallback();
-              if (localAth.length > 0) state.athleticsEvents = localAth;
+              if (localAth.length > 0 && state.athleticsEvents.length === 0) {
+                state.athleticsEvents = localAth;
+              }
             }
 
-            // กีฬาแบบสรุปผลอันดับ 1–3 (เปตอง, เทเบิลเทนนิส, วู้ดบอล)
+            // กีฬาแบบสรุปผลอันดับ 1–3 (เปตอง, เทเบิลเทนนิส, วู้ดบอล, รักบี้ฟุตบอล)
             const loadPodium = (metaId, prefix) => {
               const parsed = extractLatestMetaArray(allTeams, metaId, prefix);
               return Array.isArray(parsed) ? parsed : [];
             };
 
+            const rugbyFromSheet = loadPodium('__rugby_podium_meta__', '__RUGBY_PODIUM_META__:');
+            const rugbyResults = rugbyFromSheet.length > 0 ? rugbyFromSheet : loadRugbyLocalFallback();
+
             state.podiumResults = {
               petanque: loadPodium('__petanque_podium_meta__', '__PETANQUE_PODIUM_META__:'),
               tabletennis: loadPodium('__tt_podium_meta__', '__TT_PODIUM_META__:'),
               woodball: loadPodium('__wb_podium_meta__', '__WB_PODIUM_META__:'),
+              rugby: rugbyResults,
             };
 
             // โหลดโลโก้และบัญชี Admin ของหน้าศูนย์รวมจาก Google Sheets (ถ้ามีอัปเดตใหม่กว่า)
@@ -1783,6 +1802,15 @@
                 const localAth = loadAthleticsLocalFallback();
                 if (localAth.length > 0) {
                   state.athleticsEvents = localAth;
+                  saveCache();
+                  renderAll();
+                }
+              }
+              if (e && e.key === 'rimkok2026_rugby_podium_v1') {
+                const localRugby = loadRugbyLocalFallback();
+                if (localRugby.length > 0) {
+                  if (!state.podiumResults) state.podiumResults = { petanque: [], tabletennis: [], woodball: [], rugby: [] };
+                  state.podiumResults.rugby = localRugby;
                   saveCache();
                   renderAll();
                 }
