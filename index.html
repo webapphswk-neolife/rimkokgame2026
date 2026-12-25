@@ -171,8 +171,25 @@
 
     <!-- ==================== 3. เนื้อหาหลัก ==================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- แถบแจ้งเตือนเมื่อเปิดโหมดเฉพาะตารางเหรียญ (?view=medals) -->
+      <div
+        id="medals-only-banner"
+        class="hidden bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2"
+      >
+        <p class="text-xs sm:text-sm font-bold text-slate-800">
+          🏅 กำลังแสดงโหมดเฉพาะตารางสรุปเหรียญรางวัลรวม (สำหรับลิงก์แชร์ Facebook)
+        </p>
+        <button
+          id="btn-exit-medals-only"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold cursor-pointer"
+        >
+          🏟️ ดูข้อมูลครบทุกสนาม (หน้าหลัก)
+        </button>
+      </div>
+
       <!-- KPI 4 ช่อง -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
           <p class="text-xs text-slate-500 font-medium">ชนิดกีฬาที่เชื่อมโยง</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">11</p>
@@ -192,7 +209,7 @@
       </section>
 
       <!-- การ์ดเลือกชนิดกีฬา 11 ชนิด -->
-      <section class="space-y-3">
+      <section id="sports-section" class="space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🏟️ เลือกชนิดกีฬา (11 รายการ)</h2>
           <span class="text-xs text-slate-500">แตะเพื่อดูผลด่วนหรือเปิดหน้ารายงานผล</span>
@@ -201,18 +218,26 @@
       </section>
 
       <!-- ตารางสรุปเหรียญรางวัลรวม (Scroll Bar แนวนอนครบ 11 ชนิดกีฬา) -->
-      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <section id="medals-section" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🏅 ตารางสรุปเหรียญรางวัลรวม (ครบ 11 ชนิดกีฬา)</h2>
             <p class="text-xs text-slate-500">แตะชื่อโรงเรียนเพื่อดูรายการที่ได้เหรียญแยกตามชนิดกีฬา • เลื่อนซ้าย–ขวาเพื่อดูเหรียญรายกีฬา</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-open-fb-poster"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0"
+            >
+              <span>📸</span>
+              <span>โพสต์ FB</span>
+            </button>
             <input
               id="medal-search-input"
               type="text"
               placeholder="ค้นหาชื่อโรงเรียน..."
-              class="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-xs sm:text-sm"
+              class="flex-1 sm:flex-none sm:w-52 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-xs sm:text-sm"
             />
             <button id="btn-scroll-medals-left" type="button" class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold cursor-pointer">◀</button>
             <button id="btn-scroll-medals-right" type="button" class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold cursor-pointer">▶</button>
@@ -248,7 +273,7 @@
       </section>
 
       <!-- อัปเดตความเคลื่อนไหวรวมทุกสนาม (Scroll Bar แยก 11 กีฬา) -->
-      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+      <section id="feed-section" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">⚡ อัปเดตความเคลื่อนไหวรวมทุกสนาม</h2>
@@ -513,6 +538,59 @@
             <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer">เข้าสู่ระบบ</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Modal สร้างภาพตารางเหรียญ & แคปชันสำหรับโพสต์ Facebook -->
+    <div id="fb-poster-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl p-5 sm:p-6 my-auto space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📸 แชร์ตารางสรุปเหรียญรางวัลลง Facebook</h3>
+            <p class="text-[11px] text-slate-500">บันทึกภาพคมชัด (.PNG), คัดลอกแคปชัน หรือแชร์ลิงก์โหมดเฉพาะตารางเหรียญ</p>
+          </div>
+          <button id="btn-close-fb-poster" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">✕</button>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center">
+          <canvas id="fb-medal-canvas" class="w-full max-w-lg h-auto rounded-xl shadow-md bg-white"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            id="btn-fb-download-png"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          >
+            <span>⬇️</span>
+            <span>บันทึกภาพ (.PNG)</span>
+          </button>
+          <button
+            id="btn-fb-copy-caption"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          >
+            <span>📋</span>
+            <span>คัดลอกแคปชัน FB</span>
+          </button>
+          <button
+            id="btn-fb-copy-medals-url"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold shadow-xs transition cursor-pointer"
+          >
+            <span>🔗</span>
+            <span>ลิงก์เฉพาะตาราง</span>
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="fb-caption-textarea" class="block text-xs font-bold text-slate-700">ข้อความแคปชันสำหรับโพสต์ Facebook (แก้ไขก่อนคัดลอกได้)</label>
+          <textarea
+            id="fb-caption-textarea"
+            rows="7"
+            class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs leading-relaxed"
+          ></textarea>
+        </div>
       </div>
     </div>
 
@@ -1477,11 +1555,275 @@
           renderFeed(events);
         };
 
+        // ==================== โหมดเฉพาะตารางเหรียญ (?view=medals) & สร้างภาพโพสต์ Facebook ====================
+        const getMedalsOnlyUrl = () => {
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('view', 'medals');
+            return u.toString();
+          } catch (_) {
+            const base = String(window.location.href || '').split('?')[0];
+            return base + '?view=medals';
+          }
+        };
+
+        const applyMedalsOnlyView = (enabled) => {
+          const isOnly = Boolean(enabled);
+          const toggle = (id, hide) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden', hide);
+          };
+          toggle('kpi-section', isOnly);
+          toggle('sports-section', isOnly);
+          toggle('feed-section', isOnly);
+          const banner = document.getElementById('medals-only-banner');
+          if (banner) banner.classList.toggle('hidden', !isOnly);
+        };
+
+        const buildFacebookMedalCaption = (medals) => {
+          const nowStr = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+          const lines = [
+            '🏅 สรุปตารางเหรียญรางวัลรวม ริมกกเกมส์ 2026',
+            '📍 สหวิทยาเขตริมกก จังหวัดเชียงราย (ครบทั้ง 11 ชนิดกีฬา)',
+            '🕒 อัปเดตล่าสุด: ' + nowStr + ' น.',
+            '━━━━━━━━━━━━━━━━━━',
+          ];
+          if (!medals.length) {
+            lines.push('⏳ อยู่ระหว่างการแข่งขัน รออัปเดตเหรียญรางวัล');
+          } else {
+            medals.forEach((r, idx) => {
+              const rankTxt = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
+              lines.push(rankTxt + ' ' + r.school + ' | 🥇' + r.gold + ' 🥈' + r.silver + ' 🥉' + r.bronze + ' (รวม ' + r.total + ')');
+            });
+          }
+          lines.push(
+            '━━━━━━━━━━━━━━━━━━',
+            '🔎 ดูตารางเหรียญแบบเรียลไทม์ (กดดูรายละเอียดรายชนิดกีฬาได้):',
+            getMedalsOnlyUrl(),
+            '',
+            '#ริมกกเกมส์2026 #สหวิทยาเขตริมกก #สรุปเหรียญรางวัล #กีฬานักเรียนเชียงราย'
+          );
+          return lines.join('\n');
+        };
+
+        const drawFacebookMedalPoster = (medals) => {
+          const canvas = document.getElementById('fb-medal-canvas');
+          if (!canvas || !canvas.getContext) return;
+          const ctx = canvas.getContext('2d');
+          const rows = Array.isArray(medals) ? medals : [];
+          const displayRows = rows.length ? rows : [];
+
+          const width = 1080;
+          const headerH = 240;
+          const tableHeadH = 68;
+          const rowH = 66;
+          const emptyH = 140;
+          const footerH = 110;
+          const padX = 48;
+          const tableW = width - padX * 2;
+          const bodyH = displayRows.length ? displayRows.length * rowH : emptyH;
+          const height = headerH + 36 + tableHeadH + bodyH + footerH + 36;
+
+          canvas.width = width;
+          canvas.height = height;
+
+          // พื้นหลังการ์ดทั้งหมด
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(0, 0, width, height);
+
+          // ส่วนหัว Gradient
+          const grad = ctx.createLinearGradient(0, 0, width, headerH);
+          grad.addColorStop(0, '#020617');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#064e3b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, width, headerH);
+
+          // แถบเส้นทองด้านล่างส่วนหัว
+          const barGrad = ctx.createLinearGradient(0, 0, width, 0);
+          barGrad.addColorStop(0, '#f59e0b');
+          barGrad.addColorStop(0.5, '#fbbf24');
+          barGrad.addColorStop(1, '#10b981');
+          ctx.fillStyle = barGrad;
+          ctx.fillRect(0, headerH - 8, width, 8);
+
+          // ข้อความส่วนหัว
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '700 28px "Prompt", "Inter", sans-serif';
+          ctx.fillText('🏆 การแข่งขันกีฬา สหวิทยาเขตริมกก จังหวัดเชียงราย', width / 2, 68);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 50px "Prompt", "Inter", sans-serif';
+          ctx.fillText('ตารางสรุปเหรียญรางวัลรวม ริมกกเกมส์ 2026', width / 2, 134);
+
+          const totalGold = displayRows.reduce((s, r) => s + r.gold, 0);
+          const totalSilver = displayRows.reduce((s, r) => s + r.silver, 0);
+          const totalBronze = displayRows.reduce((s, r) => s + r.bronze, 0);
+          const totalAll = displayRows.reduce((s, r) => s + r.total, 0);
+          const updatedTxt = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 24px "Prompt", "Inter", sans-serif';
+          ctx.fillText('อัปเดตล่าสุด: ' + updatedTxt + ' น.  •  รวมทั้งหมด ' + totalAll + ' เหรียญ (🥇' + totalGold + ' 🥈' + totalSilver + ' 🥉' + totalBronze + ')', width / 2, 192);
+
+          // หัวตาราง
+          const tableTop = headerH + 36;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(padX, tableTop, tableW, tableHeadH);
+
+          const colRankX = padX + 52;
+          const colSchoolX = padX + 120;
+          const colGoldX = padX + tableW - 355;
+          const colSilverX = padX + tableW - 250;
+          const colBronzeX = padX + tableW - 145;
+          const colTotalX = padX + tableW - 48;
+
+          ctx.font = '700 24px "Prompt", "Inter", sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText('อันดับ', colRankX, tableTop + 43);
+          ctx.textAlign = 'left';
+          ctx.fillText('โรงเรียน / ทีม', colSchoolX, tableTop + 43);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('🥇 ทอง', colGoldX, tableTop + 43);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText('🥈 เงิน', colSilverX, tableTop + 43);
+          ctx.fillStyle = '#fdba74';
+          ctx.fillText('🥉 ทองแดง', colBronzeX, tableTop + 43);
+          ctx.fillStyle = '#6ee7b7';
+          ctx.fillText('รวม', colTotalX, tableTop + 43);
+
+          // แถวข้อมูลโรงเรียน
+          const maxSchoolW = colGoldX - colSchoolX - 55;
+          const fitText = (text, maxWidth) => {
+            let t = String(text || '');
+            if (ctx.measureText(t).width <= maxWidth) return t;
+            while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) {
+              t = t.slice(0, -1);
+            }
+            return t + '…';
+          };
+
+          if (!displayRows.length) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(padX, tableTop + tableHeadH, tableW, emptyH);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 28px "Prompt", "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ยังไม่มีข้อมูลเหรียญรางวัลในขณะนี้', width / 2, tableTop + tableHeadH + 80);
+          } else {
+            displayRows.forEach((r, idx) => {
+              const y = tableTop + tableHeadH + idx * rowH;
+              ctx.fillStyle = idx === 0 ? '#fffbeb' : idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+              ctx.fillRect(padX, y, tableW, rowH);
+
+              // เส้นคั่นบางๆ
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(padX, y + rowH);
+              ctx.lineTo(padX + tableW, y + rowH);
+              ctx.stroke();
+
+              const midY = y + 43;
+              const rankTxt = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#0f172a';
+              ctx.font = idx < 3 ? '700 30px "Prompt", "Inter", sans-serif' : '700 25px "Prompt", "Inter", sans-serif';
+              ctx.fillText(rankTxt, colRankX, midY);
+
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#0f172a';
+              ctx.font = idx < 3 ? '700 26px "Prompt", "Inter", sans-serif' : '600 25px "Prompt", "Inter", sans-serif';
+              ctx.fillText(fitText(r.school, maxSchoolW), colSchoolX, midY);
+
+              ctx.textAlign = 'center';
+              ctx.font = '800 27px "Prompt", "Inter", sans-serif';
+              ctx.fillStyle = '#b45309';
+              ctx.fillText(String(r.gold), colGoldX, midY);
+              ctx.fillStyle = '#475569';
+              ctx.fillText(String(r.silver), colSilverX, midY);
+              ctx.fillStyle = '#c2410c';
+              ctx.fillText(String(r.bronze), colBronzeX, midY);
+              ctx.fillStyle = '#047857';
+              ctx.fillText(String(r.total), colTotalX, midY);
+            });
+          }
+
+          // กรอบรอบตาราง
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(padX, tableTop, tableW, tableHeadH + bodyH);
+
+          // ส่วนท้ายภาพ
+          const footerY = tableTop + tableHeadH + bodyH + 54;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 22px "Prompt", "Inter", sans-serif';
+          ctx.fillText('ศูนย์รวมรายงานผลกีฬา ริมกกเกมส์ 2026 • เชื่อมโยงข้อมูลครบทั้ง 11 ชนิดกีฬา', width / 2, footerY);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 18px "Prompt", "Inter", sans-serif';
+          ctx.fillText('#ริมกกเกมส์2026   #สหวิทยาเขตริมกก   #สรุปเหรียญรางวัล', width / 2, footerY + 34);
+        };
+
         // ==================== Bind Events ====================
         const bindEvents = () => {
           const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
 
           on('btn-sync-now', 'click', () => syncFromSheet(true));
+          on('btn-exit-medals-only', 'click', () => {
+            applyMedalsOnlyView(false);
+            try {
+              const u = new URL(window.location.href);
+              u.searchParams.delete('view');
+              window.history.replaceState({}, '', u.toString());
+            } catch (_) {}
+          });
+
+          // Facebook Poster & Caption Modal
+          on('btn-open-fb-poster', 'click', () => {
+            const medals = computeOverallMedals();
+            drawFacebookMedalPoster(medals);
+            const capEl = document.getElementById('fb-caption-textarea');
+            if (capEl) capEl.value = buildFacebookMedalCaption(medals);
+            document.getElementById('fb-poster-modal').classList.remove('hidden');
+          });
+          on('btn-close-fb-poster', 'click', () => document.getElementById('fb-poster-modal').classList.add('hidden'));
+          on('btn-fb-download-png', 'click', () => {
+            const canvas = document.getElementById('fb-medal-canvas');
+            if (!canvas) return;
+            try {
+              const dataUrl = canvas.toDataURL('image/png');
+              const a = document.createElement('a');
+              a.href = dataUrl;
+              a.download = 'rimkok2026-medals-facebook.png';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              showToast('บันทึกภาพตารางเหรียญ (.PNG) สำหรับโพสต์ Facebook แล้ว', 'success');
+            } catch (_) {
+              showToast('ไม่สามารถดาวน์โหลดภาพได้ กรุณาลองใหม่อีกครั้ง', 'error');
+            }
+          });
+          on('btn-fb-copy-caption', 'click', () => {
+            const capEl = document.getElementById('fb-caption-textarea');
+            if (!capEl) return;
+            capEl.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            showToast('คัดลอกแคปชันสำหรับโพสต์ Facebook แล้ว', 'success');
+          });
+          on('btn-fb-copy-medals-url', 'click', () => {
+            const ta = document.createElement('textarea');
+            ta.value = getMedalsOnlyUrl();
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove();
+            showToast('คัดลอกลิงก์โหมดเฉพาะตารางเหรียญ (?view=medals) แล้ว', 'success');
+          });
+
           on('btn-copy-link', 'click', () => {
             const ta = document.createElement('textarea');
             ta.value = window.location.href;
@@ -1794,6 +2136,10 @@
           try {
             loadCache();
             bindEvents();
+            try {
+              const params = new URLSearchParams(window.location.search);
+              if (params.get('view') === 'medals') applyMedalsOnlyView(true);
+            } catch (_) {}
             renderAll();
             syncFromSheet(false);
             setInterval(() => syncFromSheet(false), 45000);
